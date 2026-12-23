@@ -21,11 +21,12 @@
       <div class="resume-item">
         <div class="resume-item-header">
           <span class="resume-place">University of Waterloo</span>
+          <span class="resume-date">Expected Apr 2030</span>
         </div>
         <span class="resume-role">Bachelor of Computing and Financial Management (CFM)</span>
         <ul class="resume-bullets">
           <li><strong>Activities:</strong> Competitive Intramural Volleyball Captain, Poker Club Executive, Training for Ironman 70.3 Muskoka 2027</li>
-          <li><strong>Awards:</strong> 1st of 18, Market Beat Portfolio Competition (2025)</li>
+          <li><strong>Awards:</strong> 1st of 18, CFM Market Beat Portfolio Competition (2025)</li>
         </ul>
       </div>
     </div>
@@ -33,10 +34,10 @@
     <div class="resume-section">
       <h3>Technical Skills</h3>
       <div class="resume-skills-list">
-        <div class="resume-skill-row"><span class="resume-skill-cat">Languages</span><span>Python, C#, C, C++, SQL, TypeScript, JavaScript, HTML/CSS</span></div>
-        <div class="resume-skill-row"><span class="resume-skill-cat">Data &amp; Infrastructure</span><span>AWS (S3, Athena, EventBridge, CodePipeline), Apache Iceberg, PyIceberg, DuckDB, Kafka, PostgreSQL, SQL Server, Redis, Docker, Terraform, Data Pipelines, CI/CD</span></div>
-        <div class="resume-skill-row"><span class="resume-skill-cat">Frameworks &amp; Tools</span><span>FastAPI, Next.js, Celery, Modal, Supabase, Pandas, NumPy, Power BI, Postman, Git, Linux</span></div>
-        <div class="resume-skill-row"><span class="resume-skill-cat">ML / CV</span><span>PyTorch, YOLOv8, Roboflow, Machine Learning, OpenCV, FFmpeg</span></div>
+        <div class="resume-skill-row"><span class="resume-skill-cat">Languages</span><span>Python, C#, C, C++, SQL, TypeScript, JavaScript</span></div>
+        <div class="resume-skill-row"><span class="resume-skill-cat">Data &amp; Infrastructure</span><span>AWS (S3, Athena, Bedrock), Apache Iceberg, DuckDB, Kafka, PostgreSQL, Redis, Docker</span></div>
+        <div class="resume-skill-row"><span class="resume-skill-cat">Frameworks &amp; Tools</span><span>FastAPI, Next.js, Celery, Modal, Supabase, Pandas, NumPy, Git, Linux</span></div>
+        <div class="resume-skill-row"><span class="resume-skill-cat">ML / CV</span><span>PyTorch, RF-DETR, YOLOv8, OpenCV, FFmpeg</span></div>
       </div>
     </div>
 
@@ -49,10 +50,9 @@
         </div>
         <span class="resume-role">AI Engineer (Part-time) &mdash; Remote</span>
         <ul class="resume-bullets">
-          <li>Owned the <strong>autonomous build harness</strong> on <strong>Amazon Bedrock</strong>: cloud agent loops, peaking at <strong>40 jobs a day</strong>, took PRs to a ship verdict for human merge. Jobs held no credentials, and model calls were budget-capped.</li>
-          <li>Shipped <strong>lab results end to end</strong> on a clinic's live <strong>athenahealth EHR</strong>: deterministic triage that staff can audit, plus a <strong>write-back</strong> of reviewed results to the chart, guarded by a re-read before each save.</li>
-          <li>Built the <strong>flagged-call loop</strong>: AI calls that clinics flag as wrong are labeled by root cause, answered with an approved reply, and closed automatically when the fix ships.</li>
-          <li>Merged <strong>99 PRs</strong> across four repos in five weeks. Fixed a <strong>production outage</strong> that had hidden every clinic support request, took a Windows test suite from 148 failures to 0, and cut CI cost.</li>
+          <li>Shipped lab results end to end on a clinic's live <strong>athenahealth EHR</strong>: auditable deterministic triage, and a chart write-back behind a <strong>request gate</strong> that allows exactly one save, with exactly the expected values.</li>
+          <li>Designed the team's <strong>coding-agent harness</strong> on <strong>Amazon Bedrock</strong>: unattended jobs held <strong>no credentials</strong>, model spend was <strong>budget-capped</strong>, and every PR stopped at a review verdict for a human to merge.</li>
+          <li>Traced a <strong>production outage</strong> with staged failure logging: a few malformed rows made the clinic support panel refuse to render, hiding every request since launch.</li>
         </ul>
       </div>
       <div class="resume-item">
@@ -62,9 +62,9 @@
         </div>
         <span class="resume-role">Software Engineering Co-op &mdash; Toronto, ON</span>
         <ul class="resume-bullets">
-          <li>Fixed <strong>5 critical production bugs</strong> in a live regulatory pipeline (<strong>Python, AWS S3/Athena, PyIceberg</strong>) reporting to <strong>Turkey&rsquo;s securities depository (MKK)</strong>; restored reconciliation from <strong>0 to all 107 currencies</strong>.</li>
-          <li>Extracted a shared <strong>reconciliation library</strong> with an <strong>AI-agent workflow</strong> that classifies and investigates breaks, reused it on a second domain with another co-op, and wrote the org-level <strong>RFC and ADR</strong> proposing it company-wide.</li>
-          <li>Migrated company-wide month-end reconciliation onto <strong>Apache Iceberg</strong>, validating <strong>3,800+</strong> account identities.</li>
+          <li>Root-caused <strong>5 critical bugs</strong> in a live regulatory pipeline (<strong>Python, AWS S3/Athena, PyIceberg</strong>) reporting to <strong>Turkey&rsquo;s securities depository (MKK)</strong>, including a <strong>full-day Iceberg snapshot offset</strong> and a <strong>withdrawal fee misattributed</strong> to the platform; took reconciliation from <strong>0 to all 107 currencies</strong>.</li>
+          <li>Built an <strong>offline reconciliation harness</strong> that runs the real job classes read-only on prod data and recomputes each balance in <strong>DuckDB at DECIMAL(38,18)</strong>; proved the snapshot bug with a two-day pairing test.</li>
+          <li>Extracted it into a shared <strong>reconciliation library</strong>, reused it on a second domain with another co-op, and wrote the org-level <strong>RFC and ADR</strong> proposing it company-wide.</li>
         </ul>
       </div>
       <div class="resume-item">
@@ -74,7 +74,7 @@
         </div>
         <span class="resume-role">Software Engineer Intern &mdash; Ottawa, ON</span>
         <ul class="resume-bullets">
-          <li>Built <strong>4 C#/SQL Server ETL pipelines</strong> from Jira into reporting tables with <strong>temporal</strong> change history, and audited every team pipeline into the reference that became the team&rsquo;s standard <strong>debugging resource</strong>.</li>
+          <li>Built <strong>4 C#/SQL Server ETL pipelines</strong> from Jira into reporting tables with <strong>temporal change history</strong>.</li>
         </ul>
       </div>
     </div>
@@ -89,7 +89,7 @@
         <span class="resume-role">Solo &middot; TypeScript, MCP, Claude API, AWS &middot; <a href="https://skeinai.ca" target="_blank" rel="noopener">skeinai.ca</a></span>
         <ul class="resume-bullets">
           <li>Coding agents ask Skein before stopping for a person: it answers from the team's <strong>recorded decisions</strong> with a citation, or routes the question to the one person who owns it, and records the answer so the next ask settles.</li>
-          <li>Built and deployed in two weeks by an <strong>agent build loop</strong> I designed (fresh-agent reviews, fixers, CI gates): <strong>74 merged PRs</strong>, plus a <strong>replay eval</strong> that scores each citation against the record as it stood when asked.</li>
+          <li>A <strong>replay eval</strong> scores each citation against the record <strong>as it stood when asked</strong>.</li>
         </ul>
       </div>
       <div class="resume-item">
@@ -99,8 +99,8 @@
         </div>
         <span class="resume-role">Founded and lead a team of 4 &middot; Python, FastAPI, Celery, Redis, Modal, TypeScript, YOLOv8-pose &middot; <a href="https://clipfarm.ca" target="_blank" rel="noopener">clipfarm.ca</a></span>
         <ul class="resume-bullets">
-          <li>Turns a full match video into a filtered feed of <strong>highlight clips</strong>: a custom-trained ball detector bounds rallies by trajectory, cheer audio and rally-shape scoring keep the ones worth watching, and <strong>YOLOv8-pose</strong> labels each by action.</li>
-          <li>Full stack: <strong>FastAPI</strong> endpoints with <strong>Supabase JWKS</strong> auth and <strong>Row-Level Security</strong>, <strong>Celery + Redis</strong> jobs, <strong>Modal</strong> GPU inference, and a <strong>Next.js</strong> clip grid whose correction UI feeds future training.</li>
+          <li>Turns a full match video into highlight clips by tracking the ball, not the players: contacts are flagged as <strong>deviations from ballistic flight</strong>, with <strong>gravity estimated per video</strong>, so it holds across camera angles.</li>
+          <li>Cheap audio and rally-shape scores <strong>gate candidates before GPU pose</strong>, cutting a 22-minute match to ~5 minutes.</li>
         </ul>
       </div>
       <div class="resume-item">
@@ -110,7 +110,17 @@
         </div>
         <span class="resume-role">2nd Place, Dominion Dynamics WHITEOUT @ Hack the North 2026 ($1,000) &middot; Python, MAVLink, ArduPilot</span>
         <ul class="resume-bullets">
-          <li>Four machines (quadcopter, fixed-wing, two towers) search a <strong>25 km strait</strong> for an unlit vessel; a <strong>probability field</strong> counts every empty sweep as evidence. Built on my agent harness: <strong>56 merged PRs</strong> and <strong>739 tests</strong> in <strong>29 hours</strong>.</li>
+          <li>Four machines (quadcopter, fixed-wing, two towers) search a <strong>25 km strait</strong> for an unlit vessel: a water-only <strong>probability field</strong> treats every <strong>empty camera sweep as evidence</strong>, so the search area shrinks instead of the sweep speeding up.</li>
+        </ul>
+      </div>
+      <div class="resume-item">
+        <div class="resume-item-header">
+          <span class="resume-place">HUME — Belief-Revision Engine for Biology Findings</span>
+          <span class="resume-date">Jul 2026</span>
+        </div>
+        <span class="resume-role">1st Place, CORTEX BioSciences Track @ Hack the 6ix ($1,500) &middot; Python, no external libraries</span>
+        <ul class="resume-bullets">
+          <li>Tracks which biology claims still hold as new findings arrive, sizing each update in <strong>log-odds</strong> and scoping a refutation to the condition that breaks it. No LLM; a <strong>90-attack red team</strong> produced zero text-driven mutations.</li>
         </ul>
       </div>
     </div>

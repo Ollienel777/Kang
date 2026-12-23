@@ -292,6 +292,14 @@ html, body {
   opacity: 0.55;
 }
 
+/* ThirdFirst has no photo yet; same placeholder art as Skein until one exists. */
+.col-bg--thirdfirst {
+  background:
+    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
+    url('Images/placeholder.svg') center / cover no-repeat;
+  opacity: 0.55;
+}
+
 .col-bg--dogwatch {
   background:
     linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),

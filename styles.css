@@ -1147,11 +1147,6 @@ html, body {
   border: 1px solid var(--gray-mid);
   padding: 5px 10px;
 }
-/* The player's controls run along the bottom edge, so the video's label sits up top. */
-.project-modal-media-note--video {
-  top: 14px;
-  bottom: auto;
-}
 
 .project-modal-media-label {
   font-size: 0.62rem;
@@ -1271,12 +1266,6 @@ html, body {
   /* That crop fills the panel and carries the app's own demo banner at a
      readable size, so the added label is redundant and only covers content. */
   .project-modal-media-note { display: none; }
-  /* The video is letterboxed at this size, so its own banner is unreadable:
-     keep the label. */
-  .project-modal-media-note--video {
-    display: block;
-    top: 10px;
-  }
   .project-modal-content {
     flex: 1;
     min-width: 0;

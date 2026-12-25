@@ -284,15 +284,16 @@ html, body {
 
 /* The prize shot is the cover: in a 380px column it keeps both of us in frame,
    where the wide backdrop photo cuts one of us off. That one lives in the modal. */
-/* Skein has no photo yet; placeholder art until one exists. */
+/* In flight on the demo team, shot at phone width so it fills a tall column.
+   Pinned to the top so the app's demo-team banner stays in frame. */
 .col-bg--skein {
   background:
     linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/placeholder.svg') center / cover no-repeat;
+    url('Images/ColumnThumbnail/Skein_InFlight.webp') center top / cover no-repeat;
   opacity: 0.55;
 }
 
-/* ThirdFirst has no photo yet; same placeholder art as Skein until one exists. */
+/* ThirdFirst has no photo yet; placeholder art until one exists. */
 .col-bg--thirdfirst {
   background:
     linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
@@ -1146,6 +1147,11 @@ html, body {
   border: 1px solid var(--gray-mid);
   padding: 5px 10px;
 }
+/* The player's controls run along the bottom edge, so the video's label sits up top. */
+.project-modal-media-note--video {
+  top: 14px;
+  bottom: auto;
+}
 
 .project-modal-media-label {
   font-size: 0.62rem;
@@ -1265,6 +1271,12 @@ html, body {
   /* That crop fills the panel and carries the app's own demo banner at a
      readable size, so the added label is redundant and only covers content. */
   .project-modal-media-note { display: none; }
+  /* The video is letterboxed at this size, so its own banner is unreadable:
+     keep the label. */
+  .project-modal-media-note--video {
+    display: block;
+    top: 10px;
+  }
   .project-modal-content {
     flex: 1;
     min-width: 0;

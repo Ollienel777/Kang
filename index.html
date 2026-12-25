@@ -360,8 +360,26 @@ challenge is just figuring out where to start.
     <div class="modal-box modal-box--project">
       <button class="modal-close">✕</button>
       <div class="project-modal-media">
-        <img class="project-modal-thumb project-modal-thumb--shot" src="Images/ColumnThumbnail/Skein_Inbox.webp" alt="Skein's inbox on a demo team: questions from coding agents routed to the one person who owns them." />
-        <span class="project-modal-media-note">Demo team</span>
+        <div class="modal-carousel">
+          <div class="modal-carousel-track">
+            <div class="modal-carousel-slide is-active">
+              <video class="project-modal-video" controls muted playsinline poster="Images/Demo/Skein_Demo_poster.jpg" aria-label="Walkthrough of Skein on a demo team: the inbox, one routed question with its options, In flight, the weekly brief, and the Record's entries settled by Skein.">
+                <source src="Images/Demo/Skein_Demo.mp4" type="video/mp4">
+              </video>
+              <span class="project-modal-media-note project-modal-media-note--video">Demo team</span>
+            </div>
+            <div class="modal-carousel-slide">
+              <img class="project-modal-thumb project-modal-thumb--shot" src="Images/ColumnThumbnail/Skein_Inbox.webp" alt="Skein's inbox on a demo team: questions from coding agents routed to the one person who owns them." />
+              <span class="project-modal-media-note">Demo team</span>
+            </div>
+          </div>
+          <button class="carousel-btn carousel-btn--prev" aria-label="Previous">&#8249;</button>
+          <button class="carousel-btn carousel-btn--next" aria-label="Next">&#8250;</button>
+          <div class="carousel-dots">
+            <span class="carousel-dot is-active"></span>
+            <span class="carousel-dot"></span>
+          </div>
+        </div>
       </div>
       <div class="project-modal-content">
         <div class="project-modal-meta">

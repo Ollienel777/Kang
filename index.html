@@ -132,10 +132,10 @@ challenge is just figuring out where to start.
           <div class="project-details">
             <p class="col-body">
               AI Engineer at Skrypt Health, part-time, September to October 2026.
-              Owned an autonomous build harness on Amazon Bedrock that carried pull
-              requests to a ship verdict for a human to merge. Shipped lab results
-              end to end on a clinic's live athenahealth EHR, and merged 99
-              pull requests across four repos in five weeks.
+              Shipped lab results end to end on a clinic's live athenahealth EHR,
+              with a chart write-back behind a request gate that allows exactly one
+              save. Designed the team's coding-agent harness on Amazon Bedrock,
+              where every pull request stopped at a review verdict for a human to merge.
             </p>
             <div class="project-tags">
               <span>Amazon Bedrock</span><span>AI Agents</span><span>Health Records</span><span>CI/CD</span>
@@ -154,15 +154,15 @@ challenge is just figuring out where to start.
           <h2 class="col-title" style="font-size:clamp(1.4rem,3.2vw,2.6rem);white-space:nowrap;">AQUANOW</h2>
           <div class="project-details">
             <p class="col-body">
-              Software Engineering Co-op at Aquanow. Ported a legacy
-              reconciliation job to a Kafka-triggered Lakeflow worker over Apache
-              Iceberg, then led its expansion into an AI-agentic workflow. Fixed 5
-              critical bugs in a live regulatory system reporting to Turkey's MKK —
-              restoring reconciliation to 107/107 currencies.
+              Software Engineering Co-op at Aquanow, summer 2026. Root-caused 5
+              critical bugs in a live regulatory pipeline reporting to Turkey's
+              securities depository (MKK), including a full-day Iceberg snapshot
+              offset, and took reconciliation from 0 to all 107 currencies. Proved
+              the fixes with an offline harness that recomputes every balance in DuckDB.
             </p>
             <div class="project-tags">
-              <span>Python</span><span>Apache Iceberg</span><span>Lakeflow</span>
-              <span>Kafka</span><span>AWS Athena</span><span>PyIceberg</span>
+              <span>Python</span><span>Apache Iceberg</span><span>PyIceberg</span>
+              <span>AWS Athena</span><span>DuckDB</span><span>Kafka</span>
             </div>
           </div>
         </div>
@@ -178,14 +178,14 @@ challenge is just figuring out where to start.
           <h2 class="col-title" style="font-size:clamp(1.4rem,3.2vw,2.6rem);white-space:nowrap;">ERICSSON</h2>
           <div class="project-details">
             <p class="col-body">
-              Software Engineer Intern at Ericsson Canada.
-              Built 4 ETL pipelines in C# + SQL Server to extract Jira data,
-              developed Power BI dashboards for trouble report visibility,
-              and led a LEGO Mindstorms workshop on image-based sign recognition.
+              Software Engineer Intern at Ericsson Canada, summer 2024. Built 4
+              C# and SQL Server ETL pipelines from Jira into reporting tables with
+              temporal change history, and audited the team's pipelines into the
+              reference it used for debugging.
             </p>
             <div class="project-tags">
-              <span>C#</span><span>SQL Server</span><span>Power BI</span>
-              <span>ETL</span><span>Jira API</span>
+              <span>C#</span><span>SQL Server</span><span>ETL</span>
+              <span>Jira API</span><span>Temporal Tables</span>
             </div>
           </div>
         </div>
@@ -225,18 +225,18 @@ challenge is just figuring out where to start.
           <h2 class="col-title">CLIP<br/>FARM</h2>
           <div class="project-details">
             <p class="col-body">
-              Automated volleyball highlight generator. Users upload game film;
-              YOLOv8-pose extracts player skeletons frame-by-frame, a rule-based
-              classifier scores spikes, serves, and blocks, and FFmpeg re-encodes
-              clips served via presigned Cloudflare R2 URLs. Audio RMS analysis
-              reduces false-positive clips by ~20%.
+              Automated volleyball highlight generator, founded and led with a team
+              of 4. It tracks the ball, not the players: contacts show up as
+              deviations from ballistic flight, with gravity estimated per video, so
+              it holds across camera angles. Cheap audio and rally-shape scores gate
+              candidates before GPU pose, cutting a 22-minute match to about 5 minutes.
             </p>
             <div class="project-tags">
-              <span>Python</span><span>FastAPI</span><span>Next.js</span>
-              <span>TypeScript</span><span>YOLOv8</span><span>PostgreSQL</span>
-              <span>Redis</span><span>Modal</span>
+              <span>Python</span><span>FastAPI</span><span>Celery</span>
+              <span>Redis</span><span>Modal</span><span>TypeScript</span>
+              <span>YOLOv8-pose</span>
             </div>
-            <a href="https://github.com/Ollienel777" class="project-link" target="_blank" rel="noopener">VIEW ON GITHUB ›</a>
+            <a href="https://clipfarm.ca" class="project-link" target="_blank" rel="noopener">CLIPFARM.CA ›</a>
           </div>
         </div>
       </div>
@@ -423,17 +423,17 @@ challenge is just figuring out where to start.
         <h2 class="project-modal-title">ClipFarm</h2>
         <p class="project-modal-sub">Automated Volleyball Highlight Generator</p>
         <p class="project-modal-body">
-          Users upload raw game film; YOLOv8-pose extracts player skeletons frame-by-frame.
-          A rule-based action classifier scores spikes, serves, digs, sets, and blocks.
-          FFmpeg cuts and re-encodes the resulting clips to H.264, served via presigned
-          Cloudflare R2 URLs.
+          Turns a full match video into highlight clips by <strong>tracking the ball, not the
+          players</strong>. Contacts are flagged as <strong>deviations from ballistic flight</strong>,
+          with <strong>gravity estimated per video</strong>, so detection holds across camera
+          angles instead of depending on one setup.
         </p>
         <p class="project-modal-body">
-          Audio RMS analysis on extracted PCM weights detection confidence by crowd noise,
-          reducing false-positive clips by ~20%. The backend uses FastAPI for auth-gated
-          REST endpoints, Celery + Redis for async video jobs, and Modal for GPU-offloaded
-          YOLOv8 inference. Supabase Auth with ES256 JWKS verification handles per-user
-          data isolation and Row-Level Security.
+          Cheap <strong>audio and rally-shape scores gate candidates before GPU pose</strong> runs,
+          cutting a 22-minute match to <strong>about 5 minutes</strong> of processing. The backend
+          uses FastAPI for auth-gated endpoints, Celery + Redis for async video jobs, and Modal
+          for GPU inference. Supabase Auth with JWKS verification handles per-user data
+          isolation and Row-Level Security.
         </p>
         <p class="project-modal-body">
           <strong>Founded and lead a team of 4 engineers</strong> on the project, and established its
@@ -445,8 +445,7 @@ challenge is just figuring out where to start.
         <div class="project-modal-stack">
           <span>Python</span><span>FastAPI</span><span>Celery</span>
           <span>Next.js</span><span>TypeScript</span><span>YOLOv8-pose</span>
-          <span>PostgreSQL</span><span>Redis</span><span>Cloudflare R2</span>
-          <span>Modal</span><span>Supabase</span><span>FFmpeg</span>
+          <span>Redis</span><span>Modal</span><span>Supabase</span><span>FFmpeg</span>
         </div>
         <a href="https://clipfarm.ca" class="cta-btn" target="_blank" rel="noopener">VISIT CLIPFARM.CA ›</a>
         <a href="https://github.com/Ollienel777/ClipFarm" class="cta-btn" target="_blank" rel="noopener">VIEW ON GITHUB ›</a>
@@ -644,15 +643,16 @@ challenge is just figuring out where to start.
         <h2 class="project-modal-title">Skrypt Health</h2>
         <p class="project-modal-sub">AI Engineer (Part-time) &mdash; Remote</p>
         <p class="project-modal-body">
-          Owned the <strong>autonomous build harness</strong> on <strong>Amazon Bedrock</strong>:
-          cloud agent loops, peaking at <strong>40 jobs a day</strong>, that took pull requests
-          to a ship verdict for human merge. Jobs held no credentials, and model calls were
-          budget-capped.
+          Shipped <strong>lab results end to end</strong> on a clinic's live
+          <strong>athenahealth EHR</strong>: auditable deterministic triage, and a chart
+          <strong>write-back</strong> behind a <strong>request gate</strong> that allows exactly
+          one save, with exactly the expected values.
         </p>
         <p class="project-modal-body">
-          Shipped <strong>lab results end to end</strong> on a clinic's live
-          <strong>athenahealth EHR</strong>: deterministic triage that staff can audit, plus a <strong>write-back</strong>
-          of reviewed results to the chart, guarded by a re-read before each save.
+          Designed the team's <strong>coding-agent harness</strong> on <strong>Amazon Bedrock</strong>.
+          Unattended jobs held <strong>no credentials</strong>, model spend was
+          <strong>budget-capped</strong>, and every PR stopped at a review verdict for a human
+          to merge.
         </p>
         <p class="project-modal-body">
           Built the <strong>flagged-call loop</strong>. AI calls that clinics flag as wrong are
@@ -660,9 +660,10 @@ challenge is just figuring out where to start.
           the fix ships.
         </p>
         <p class="project-modal-body">
-          Merged <strong>99 PRs</strong> across four repos in five weeks. Fixed a
-          <strong>production outage</strong> that had hidden every clinic support request, took a
-          Windows test suite from <strong>148 failures to 0</strong>, and cut CI cost.
+          Traced a <strong>production outage</strong> with staged failure logging: a few malformed
+          rows made the clinic support panel refuse to render, hiding every request since launch.
+          Merged <strong>99 PRs</strong> across four repos in five weeks, including taking a
+          Windows test suite from <strong>148 failures to 0</strong>.
         </p>
         <div class="project-modal-stack">
           <span>Amazon Bedrock</span><span>AI Agents</span><span>Health Records</span><span>CI/CD</span>
@@ -745,33 +746,31 @@ challenge is just figuring out where to start.
         <h2 class="project-modal-title">Aquanow</h2>
         <p class="project-modal-sub">Software Engineering Co-op &mdash; Toronto, ON</p>
         <p class="project-modal-body">
-          Migrated the <strong>company-wide month-end client reconciliation</strong> from a legacy
-          JavaScript job to a containerized, Kafka-triggered <strong>Lakeflow</strong> worker (an
-          internal job framework) over <strong>Apache Iceberg</strong>, validating
-          <strong>3,800+</strong> account identities against legacy output. Root-caused two
-          long-standing production discrepancies that had gone undetected.
+          Root-caused <strong>5 critical bugs</strong> in a live regulatory pipeline (Python, AWS
+          S3/Athena, PyIceberg) submitting daily trading activity to <strong>Turkey's securities
+          depository (MKK)</strong>, including a <strong>full-day Iceberg snapshot offset</strong>
+          and a <strong>withdrawal fee misattributed</strong> to the platform. Took reconciliation
+          from <strong>0 to all 107 currencies</strong>.
         </p>
         <p class="project-modal-body">
-          Designed and built an <strong>AI-agent reconciliation workflow</strong> that classifies
-          breaks by failure mode and <strong>auto-investigates unexplained residuals</strong>,
-          producing review-ready reports for the finance team.
+          Built an <strong>offline reconciliation harness</strong> that runs the real job classes
+          read-only on prod data and recomputes each balance in <strong>DuckDB at
+          DECIMAL(38,18)</strong>. Proved the snapshot bug with a two-day pairing test.
         </p>
         <p class="project-modal-body">
-          Extracted a shared <strong>reconciliation library</strong>, reused it on a second reporting
-          domain alongside a second co-op engineer, and authored the org-level
-          <strong>RFC and ADR</strong> for scheduled alerting — proposing it as a
-          <strong>company-wide pattern</strong>.
+          Extracted it into a shared <strong>reconciliation library</strong>, with an AI-agent
+          workflow that classifies breaks and investigates unexplained residuals. Reused it on a
+          second domain with another co-op, and wrote the org-level <strong>RFC and ADR</strong>
+          proposing it company-wide.
         </p>
         <p class="project-modal-body">
-          Diagnosed and fixed <strong>5 critical production bugs</strong> in a live regulatory reporting
-          pipeline (Python, AWS S3/Athena, PyIceberg) submitting daily trading activity to
-          <strong>Turkey's securities depository (MKK)</strong>, including a full-day snapshot-boundary
-          offset and an in-asset fee misattribution — restoring reconciliation from
-          <strong>0 to all 107 currencies</strong>.
+          Also migrated the <strong>company-wide month-end client reconciliation</strong> from a
+          legacy JavaScript job to a Kafka-triggered worker over <strong>Apache Iceberg</strong>,
+          validating <strong>3,800+</strong> account identities against the legacy output.
         </p>
         <div class="project-modal-stack">
-          <span>Python</span><span>Apache Iceberg</span><span>Lakeflow</span><span>Kafka</span>
-          <span>AWS Athena</span><span>S3</span><span>PyIceberg</span>
+          <span>Python</span><span>Apache Iceberg</span><span>PyIceberg</span><span>DuckDB</span>
+          <span>AWS Athena</span><span>S3</span><span>Kafka</span>
         </div>
       </div>
     </div>

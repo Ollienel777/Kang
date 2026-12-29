@@ -300,11 +300,12 @@ html, body {
   opacity: 0.55;
 }
 
-/* ThirdFirst: a still frame of the contour terrain its modal animates. The fade
-   sits above the canvas so the column text stays readable. */
+/* ThirdFirst: the same live contour terrain as its modal (terrain.js). Thin
+   lines on dark ground need far less dimming than a photo, so the fade above the
+   canvas is light enough to see the map move behind the text. */
 .col-bg--thirdfirst {
   background: var(--tf-ground);
-  opacity: 0.55;
+  opacity: 0.8;
 }
 .col-bg--thirdfirst canvas {
   display: block;
@@ -315,7 +316,7 @@ html, body {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%);
+  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.35) 35%, rgba(0,0,0,0.05) 65%, transparent 100%);
 }
 
 .col-bg--dogwatch {
@@ -474,7 +475,8 @@ html, body {
   overflow: hidden;
 }
 
-/* Slow Ken Burns on the hero photos — the one continuous motion on the page.
+/* Slow Ken Burns on the hero photos. Along with the ThirdFirst column's map, the
+   only continuous motion on the page.
    18s and 8% is atmosphere, not an effect; .hero-carousel clips the overflow. */
 @keyframes hero-kenburns {
   from { transform: scale(1)    translate(0, 0); }
@@ -738,6 +740,19 @@ html, body {
   transition: opacity 0.5s ease;
 }
 .col-project:hover .col-inner::after { opacity: 1; }
+
+/* ThirdFirst drops the blur: it would smear the contour lines away just where
+   the pointer's hill rises, and re-blur the column on every frame. Its body text
+   takes the modal's cream instead, which stays easy to read over the lines. */
+.col-project.col-thirdfirst .col-inner::after {
+  background: linear-gradient(to top,
+    rgba(16,17,11,0.35) 0%,
+    rgba(16,17,11,0.35) 45%,
+    transparent 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.col-thirdfirst .project-details { --gray-lite: rgba(246, 241, 234, 0.78); }
 
 /* hover: reveal everything */
 .col-project:hover .section-label {
@@ -1105,6 +1120,15 @@ html, body {
 /* A tall phone screenshot. Beside the text there is room for the whole frame,
    so show all of it. */
 .project-modal-thumb--shot { object-fit: contain; }
+
+/* A wide photo whose text sits top left: fill the panel and crop the rest. */
+.project-modal-thumb--left { object-position: left top; }
+/* A taller panel would crop further in, through the slide's title. So the box is
+   never taller than about 1.2 times the photo panel, which is the box less the
+   340px of text beside it. */
+@media (min-width: 681px) {
+  .modal-box--slide { max-height: min(85vh, calc((min(960px, 100vw) - 342px) * 1.2)); }
+}
 
 .project-modal-video {
   position: absolute;

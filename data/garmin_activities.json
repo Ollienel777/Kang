@@ -1,8 +1,178 @@
 {
   "source": "garmin",
-  "fetched_at": "2026-11-09 18:15:15",
-  "count": 48,
+  "fetched_at": "2026-12-29 22:41:03",
+  "count": 65,
   "activities": [
+    {
+      "id": "garmin-25547605036",
+      "source": "garmin",
+      "name": "Ottawa Running",
+      "date": "2026-12-29",
+      "start": "2026-12-29 12:27:53",
+      "sport": "run",
+      "moving_time": 3215.7149963378906,
+      "distance": 7695.9599609375
+    },
+    {
+      "id": "garmin-25546869906",
+      "source": "garmin",
+      "name": "Strength",
+      "date": "2026-12-28",
+      "start": "2026-12-28 19:57:20",
+      "sport": "lift",
+      "moving_time": 279.4949951171875,
+      "distance": 0.0
+    },
+    {
+      "id": "garmin-25536329697",
+      "source": "garmin",
+      "name": "Ottawa Cycling",
+      "date": "2026-12-28",
+      "start": "2026-12-28 13:54:39",
+      "sport": "ride",
+      "moving_time": 1227.0,
+      "distance": 6825.240234375
+    },
+    {
+      "id": "garmin-25524924689",
+      "source": "garmin",
+      "name": "Ottawa Cycling",
+      "date": "2026-12-27",
+      "start": "2026-12-27 12:45:19",
+      "sport": "ride",
+      "moving_time": 301.0,
+      "distance": 1661.1600341796875
+    },
+    {
+      "id": "garmin-25513450473",
+      "source": "garmin",
+      "name": "Ottawa Running",
+      "date": "2026-12-26",
+      "start": "2026-12-26 10:40:34",
+      "sport": "run",
+      "moving_time": 4560.8800048828125,
+      "distance": 10832.5
+    },
+    {
+      "id": "garmin-25505246850",
+      "source": "garmin",
+      "name": "Ottawa Running",
+      "date": "2026-12-25",
+      "start": "2026-12-25 16:45:28",
+      "sport": "run",
+      "moving_time": 2191.436981201172,
+      "distance": 5319.240234375
+    },
+    {
+      "id": "garmin-25476597433",
+      "source": "garmin",
+      "name": "Ottawa Running",
+      "date": "2026-12-22",
+      "start": "2026-12-22 12:47:22",
+      "sport": "run",
+      "moving_time": 2727.885009765625,
+      "distance": 6283.240234375
+    },
+    {
+      "id": "garmin-25336941654",
+      "source": "garmin",
+      "name": "Waterloo Running",
+      "date": "2026-12-08",
+      "start": "2026-12-08 17:26:00",
+      "sport": "run",
+      "moving_time": 1304.9150085449219,
+      "distance": 3640.0
+    },
+    {
+      "id": "garmin-25305944533",
+      "source": "garmin",
+      "name": "Waterloo Running",
+      "date": "2026-12-05",
+      "start": "2026-12-05 22:34:06",
+      "sport": "run",
+      "moving_time": 166.0,
+      "distance": 579.25
+    },
+    {
+      "id": "garmin-25305767521",
+      "source": "garmin",
+      "name": "Waterloo Running",
+      "date": "2026-12-05",
+      "start": "2026-12-05 21:54:05",
+      "sport": "run",
+      "moving_time": 227.0,
+      "distance": 706.489990234375
+    },
+    {
+      "id": "garmin-25283715665",
+      "source": "garmin",
+      "name": "Strength",
+      "date": "2026-12-03",
+      "start": "2026-12-03 16:18:04",
+      "sport": "lift",
+      "moving_time": 1314.634033203125,
+      "distance": 0.0
+    },
+    {
+      "id": "garmin-25274942465",
+      "source": "garmin",
+      "name": "Waterloo Running",
+      "date": "2026-12-02",
+      "start": "2026-12-02 22:33:58",
+      "sport": "run",
+      "moving_time": 1635.4750061035156,
+      "distance": 4556.08984375
+    },
+    {
+      "id": "garmin-25229241421",
+      "source": "garmin",
+      "name": "Treadmill Running",
+      "date": "2026-11-28",
+      "start": "2026-11-28 15:30:45",
+      "sport": "run",
+      "moving_time": 559.0,
+      "distance": 1582.9200439453125
+    },
+    {
+      "id": "garmin-25229180665",
+      "source": "garmin",
+      "name": "Strength",
+      "date": "2026-11-28",
+      "start": "2026-11-28 14:49:45",
+      "sport": "lift",
+      "moving_time": 666.6389770507812,
+      "distance": 0.0
+    },
+    {
+      "id": "garmin-25115403483",
+      "source": "garmin",
+      "name": "Waterloo Running",
+      "date": "2026-11-17",
+      "start": "2026-11-17 21:45:35",
+      "sport": "run",
+      "moving_time": 1046.4750061035156,
+      "distance": 3015.52001953125
+    },
+    {
+      "id": "garmin-25082482954",
+      "source": "garmin",
+      "name": "Princeton Running",
+      "date": "2026-11-14",
+      "start": "2026-11-14 22:58:49",
+      "sport": "run",
+      "moving_time": 482.7279968261719,
+      "distance": 1320.6199951171875
+    },
+    {
+      "id": "garmin-25082482878",
+      "source": "garmin",
+      "name": "Running",
+      "date": "2026-11-14",
+      "start": "2026-11-14 19:40:19",
+      "sport": "run",
+      "moving_time": 665.0,
+      "distance": 1637.0
+    },
     {
       "id": "garmin-25004551245",
       "source": "garmin",

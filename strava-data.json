@@ -1,17 +1,17 @@
 {
-  "updated_at": "2026-11-09",
+  "updated_at": "2026-12-29",
   "totals": {
-    "all_time_km": 1847.6,
-    "ytd_km": 967.3,
-    "ytd_runs": 120,
-    "ytd_time": "98:05:58"
+    "all_time_km": 1894.8,
+    "ytd_km": 1005.7,
+    "ytd_runs": 129,
+    "ytd_time": "102:31:20"
   },
   "sport_totals": {
     "run": {
-      "all_time_km": 1847.6,
-      "ytd_km": 967.3,
-      "ytd_count": 120,
-      "ytd_time": "98:05:58"
+      "all_time_km": 1894.8,
+      "ytd_km": 1005.7,
+      "ytd_count": 129,
+      "ytd_time": "102:31:20"
     },
     "swim": {
       "all_time_km": 4.4,
@@ -20,10 +20,10 @@
       "ytd_time": "2:05:05"
     },
     "ride": {
-      "all_time_km": 382.6,
-      "ytd_km": 382.6,
-      "ytd_count": 12,
-      "ytd_time": "14:24:56"
+      "all_time_km": 391.0,
+      "ytd_km": 391.0,
+      "ytd_count": 14,
+      "ytd_time": "14:50:24"
     }
   },
   "best_efforts": {
@@ -121,109 +121,109 @@
   },
   "recent_runs": [
     {
-      "id": "garmin-25004551245",
-      "name": "Waterloo Running",
-      "distance": 42.31,
-      "time": "4:31:45",
-      "perf": "6:25 /km",
-      "date": "2026-11-07",
-      "pace": "6:25 /km"
+      "id": "garmin-25547605036",
+      "name": "Ottawa Running",
+      "distance": 7.7,
+      "time": "53:35",
+      "perf": "6:57 /km",
+      "date": "2026-12-29",
+      "pace": "6:57 /km"
     },
     {
-      "id": "garmin-24970638556",
-      "name": "Waterloo Running",
-      "distance": 5.01,
-      "time": "27:43",
-      "perf": "5:32 /km",
-      "date": "2026-11-04",
-      "pace": "5:32 /km"
+      "id": "garmin-25513450473",
+      "name": "Ottawa Running",
+      "distance": 10.83,
+      "time": "1:16:00",
+      "perf": "7:01 /km",
+      "date": "2026-12-26",
+      "pace": "7:01 /km"
     },
     {
-      "id": "garmin-24958899477",
-      "name": "Waterloo Running",
-      "distance": 1.15,
-      "time": "6:21",
-      "perf": "5:32 /km",
-      "date": "2026-11-03",
-      "pace": "5:32 /km"
+      "id": "garmin-25505246850",
+      "name": "Ottawa Running",
+      "distance": 5.32,
+      "time": "36:31",
+      "perf": "6:51 /km",
+      "date": "2026-12-25",
+      "pace": "6:51 /km"
     },
     {
-      "id": "garmin-24920328152",
-      "name": "Waterloo Running",
-      "distance": 1.32,
-      "time": "6:57",
-      "perf": "5:15 /km",
-      "date": "2026-10-31",
-      "pace": "5:15 /km"
+      "id": "garmin-25476597433",
+      "name": "Ottawa Running",
+      "distance": 6.28,
+      "time": "45:27",
+      "perf": "7:14 /km",
+      "date": "2026-12-22",
+      "pace": "7:14 /km"
     },
     {
-      "id": "garmin-24864094029",
+      "id": "garmin-25336941654",
       "name": "Waterloo Running",
-      "distance": 3.54,
-      "time": "19:50",
-      "perf": "5:36 /km",
-      "date": "2026-10-26",
-      "pace": "5:36 /km"
+      "distance": 3.64,
+      "time": "21:44",
+      "perf": "5:58 /km",
+      "date": "2026-12-08",
+      "pace": "5:58 /km"
     },
     {
-      "id": "garmin-24840316494",
+      "id": "garmin-25305944533",
       "name": "Waterloo Running",
-      "distance": 3.12,
-      "time": "16:54",
-      "perf": "5:24 /km",
-      "date": "2026-10-24",
-      "pace": "5:24 /km"
+      "distance": 0.58,
+      "time": "2:46",
+      "perf": "4:46 /km",
+      "date": "2026-12-05",
+      "pace": "4:46 /km"
     }
   ],
   "recent_activities": {
     "run": [
       {
-        "id": "garmin-25004551245",
-        "name": "Waterloo Running",
-        "distance": 42.31,
-        "time": "4:31:45",
-        "perf": "6:25 /km",
-        "date": "2026-11-07"
+        "id": "garmin-25547605036",
+        "name": "Ottawa Running",
+        "distance": 7.7,
+        "time": "53:35",
+        "perf": "6:57 /km",
+        "date": "2026-12-29"
       },
       {
-        "id": "garmin-24970638556",
-        "name": "Waterloo Running",
-        "distance": 5.01,
-        "time": "27:43",
-        "perf": "5:32 /km",
-        "date": "2026-11-04"
+        "id": "garmin-25513450473",
+        "name": "Ottawa Running",
+        "distance": 10.83,
+        "time": "1:16:00",
+        "perf": "7:01 /km",
+        "date": "2026-12-26"
       },
       {
-        "id": "garmin-24958899477",
-        "name": "Waterloo Running",
-        "distance": 1.15,
-        "time": "6:21",
-        "perf": "5:32 /km",
-        "date": "2026-11-03"
+        "id": "garmin-25505246850",
+        "name": "Ottawa Running",
+        "distance": 5.32,
+        "time": "36:31",
+        "perf": "6:51 /km",
+        "date": "2026-12-25"
       },
       {
-        "id": "garmin-24920328152",
-        "name": "Waterloo Running",
-        "distance": 1.32,
-        "time": "6:57",
-        "perf": "5:15 /km",
-        "date": "2026-10-31"
+        "id": "garmin-25476597433",
+        "name": "Ottawa Running",
+        "distance": 6.28,
+        "time": "45:27",
+        "perf": "7:14 /km",
+        "date": "2026-12-22"
       },
       {
-        "id": "garmin-24864094029",
+        "id": "garmin-25336941654",
         "name": "Waterloo Running",
-        "distance": 3.54,
-        "time": "19:50",
-        "perf": "5:36 /km",
-        "date": "2026-10-26"
+        "distance": 3.64,
+        "time": "21:44",
+        "perf": "5:58 /km",
+        "date": "2026-12-08"
       },
       {
-        "id": "garmin-24840316494",
+        "id": "garmin-25305944533",
         "name": "Waterloo Running",
-        "distance": 3.12,
-        "time": "16:54",
-        "perf": "5:24 /km",
-        "date": "2026-10-24"
+        "distance": 0.58,
+        "time": "2:46",
+        "perf": "4:46 /km",
+        "date": "2026-12-05"
       }
     ],
     "swim": [
@@ -253,6 +253,22 @@
       }
     ],
     "ride": [
+      {
+        "id": "garmin-25536329697",
+        "name": "Ottawa Cycling",
+        "distance": 6.83,
+        "time": "20:27",
+        "perf": "20.0 km/h",
+        "date": "2026-12-28"
+      },
+      {
+        "id": "garmin-25524924689",
+        "name": "Ottawa Cycling",
+        "distance": 1.66,
+        "time": "5:01",
+        "perf": "19.9 km/h",
+        "date": "2026-12-27"
+      },
       {
         "id": "garmin-24571322623",
         "name": "Indoor Cycling",
@@ -284,22 +300,6 @@
         "time": "34:56",
         "perf": "26.3 km/h",
         "date": "2026-08-06"
-      },
-      {
-        "id": "garmin-23856729049",
-        "name": "Indoor Cycling",
-        "distance": 24.14,
-        "time": "1:01:37",
-        "perf": "23.5 km/h",
-        "date": "2026-08-04"
-      },
-      {
-        "id": "strava-19178108078",
-        "name": "IM113 Bike Leg",
-        "distance": 90.0,
-        "time": "3:21:57",
-        "perf": "26.7 km/h",
-        "date": "2026-07-04"
       }
     ]
   },
@@ -374,6 +374,16 @@
     ]
   },
   "daily_km": {
+    "2026-12-29": 7.7,
+    "2026-12-26": 10.83,
+    "2026-12-25": 5.32,
+    "2026-12-22": 6.28,
+    "2026-12-08": 3.64,
+    "2026-12-05": 1.29,
+    "2026-12-02": 4.56,
+    "2026-11-28": 1.58,
+    "2026-11-17": 3.02,
+    "2026-11-14": 2.96,
     "2026-11-07": 42.31,
     "2026-11-04": 5.01,
     "2026-11-03": 1.15,
@@ -651,6 +661,47 @@
     "2023-07-24": 3.01
   },
   "daily_activities": {
+    "2026-12-29": {
+      "run": 7.7
+    },
+    "2026-12-28": {
+      "lift": 4.7,
+      "ride": 6.83
+    },
+    "2026-12-27": {
+      "ride": 1.66
+    },
+    "2026-12-26": {
+      "run": 10.83
+    },
+    "2026-12-25": {
+      "run": 5.32
+    },
+    "2026-12-22": {
+      "run": 6.28
+    },
+    "2026-12-08": {
+      "run": 3.64
+    },
+    "2026-12-05": {
+      "run": 1.29
+    },
+    "2026-12-03": {
+      "lift": 21.9
+    },
+    "2026-12-02": {
+      "run": 4.56
+    },
+    "2026-11-28": {
+      "run": 1.58,
+      "lift": 11.1
+    },
+    "2026-11-17": {
+      "run": 3.02
+    },
+    "2026-11-14": {
+      "run": 2.96
+    },
     "2026-11-07": {
       "run": 42.31
     },

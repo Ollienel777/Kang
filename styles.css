@@ -21,7 +21,7 @@
   --nav-h: 56px;
   --col-w: 380px;
   --col-hero-w: 460px;
-  --col-end-w: 420px;
+  --col-end-w: min(420px, 100vw);  /* the last column cannot scroll further, so it must fit a phone */
 
   --font-head: 'Archivo Black', 'Arial Black', Arial, sans-serif;
   --font-body: 'Space Grotesk', 'Arial', Helvetica, sans-serif;

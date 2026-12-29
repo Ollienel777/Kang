@@ -1091,6 +1091,15 @@ html, body {
    so show all of it. */
 .project-modal-thumb--shot { object-fit: contain; }
 
+/* A wide photo whose text sits top left: fill the panel and crop the rest. */
+.project-modal-thumb--left { object-position: left top; }
+/* A taller panel would crop further in, through the slide's title. So the box is
+   never taller than about 1.2 times the photo panel, which is the box less the
+   340px of text beside it. */
+@media (min-width: 681px) {
+  .modal-box--slide { max-height: min(85vh, calc((min(960px, 100vw) - 342px) * 1.2)); }
+}
+
 .project-modal-video {
   position: absolute;
   inset: 0;

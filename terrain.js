@@ -1,10 +1,11 @@
 /* Contour terrain for the ThirdFirst column and modal, after the topographic
    map on thirdfirst.com. A slowly drifting noise field is traced into contour
    lines; every fifth line is an index contour, drawn heavier, as on a real topo
-   map. A canvas marked data-terrain="live" animates while its modal is open, and
-   moving the pointer over the card raises a soft hill the contours flow around,
-   which settles once the pointer rests. data-terrain="still" draws one frame.
-   Visitors who prefer reduced motion get a still frame everywhere. */
+   map. Moving the pointer over the column or the card raises a soft hill the
+   contours flow around, which settles once the pointer rests. The column's map
+   runs only while it can be seen, and the modal's only while it is open, so at
+   most one is ever drawing. Visitors who prefer reduced motion get a still frame
+   in both. */
 (() => {
   const canvases = document.querySelectorAll('canvas[data-terrain]');
   if (!canvases.length) return;
@@ -48,8 +49,11 @@
   const INDEX_EVERY = 5;      // every fifth contour is an index line
   const DRIFT       = 2.4e-5; // noise time units per millisecond
   const FRAME_MS    = 30;     // about 30fps is plenty for a slow drift
-  const HILL_SIGMA2 = 2 * 160 * 160;  // pointer hill: a Gaussian about 160px wide
-  const HILL_HEIGHT = 0.36;
+  // The pointer hill is a Gaussian, `width` in px. The modal's would span the
+  // whole column and read as a general swell, so the column gets a narrower,
+  // steeper one that still shows as rings around the pointer.
+  const HILL_MODAL  = { width: 160, height: 0.36 };
+  const HILL_COLUMN = { width: 92,  height: 0.6 };
   const HILL_LINGER = 1200;   // ms the hill holds after the pointer stops
   const HILL_EASE   = 450;    // ms time constant for the hill rising and settling
 
@@ -66,14 +70,19 @@
 
   function terrain(canvas) {
     const ctx   = canvas.getContext('2d');
-    const live  = canvas.dataset.terrain === 'live' && !reduceMotion;
-    const host  = canvas.parentElement;  // the card the pointer moves over
+    const col   = canvas.closest('.col');
+    const modal = canvas.closest('.modal');
+    // What the pointer moves over. In a column the canvas sits in .col-bg, under
+    // the text, where no pointer event lands, so the whole column listens.
+    const host  = col || canvas.parentElement;
+    const hill  = col ? HILL_COLUMN : HILL_MODAL;
+    const hill2 = 2 * hill.width * hill.width;
     const peakEl = host.querySelector('[data-terrain-peak]');
     const pointer = { x: 0, y: 0, strength: 0, movedAt: -Infinity };
     let w = 0, h = 0, cell = 10, cols = 0, rows = 0, field = new Float32Array(0);
     let peak = null, lineColor = '', indexColor = '';
     let raf = 0, lastFrame = 0;
-    const startTime = performance.now();
+    let clock = 0;  // ms of drift so far; stands still while paused, so resuming never jumps
 
     function resize() {
       w = canvas.clientWidth;
@@ -102,9 +111,8 @@
       return true;
     }
 
-    function draw(now) {
-      // A still canvas is pinned to one moment, so redrawing on resize never jumps.
-      const t = (live ? now - startTime : 0) * DRIFT + 7.3;
+    function draw() {
+      const t = clock * DRIFT + 7.3;
       const scale = 1 / Math.max(320, 0.34 * Math.min(w, 1600));
 
       for (let j = 0; j < rows; j++) {
@@ -120,7 +128,7 @@
           }
           if (pointer.strength > 0.002) {
             const dx = x - pointer.x, dy = y - pointer.y;
-            v += HILL_HEIGHT * pointer.strength * Math.exp(-(dx * dx + dy * dy) / HILL_SIGMA2);
+            v += hill.height * pointer.strength * Math.exp(-(dx * dx + dy * dy) / hill2);
           }
           field[j * cols + i] = v;
         }
@@ -175,13 +183,15 @@
 
     function frame(now) {
       raf = requestAnimationFrame(frame);
-      const dt = now - lastFrame;
-      if (dt < FRAME_MS) return;
-      lastFrame = now;
-      const target = now - pointer.movedAt < HILL_LINGER ? 1 : 0;
+      if (now - lastFrame < FRAME_MS) return;
       // By elapsed time, not per frame, so a slow machine gets the same motion.
-      pointer.strength += (target - pointer.strength) * (1 - Math.exp(-Math.min(dt, 250) / HILL_EASE));
-      draw(now);
+      // Capped, so coming back to a hidden tab carries on from where it was.
+      const dt = Math.min(now - lastFrame, 250);
+      lastFrame = now;
+      clock += dt;
+      const target = now - pointer.movedAt < HILL_LINGER ? 1 : 0;
+      pointer.strength += (target - pointer.strength) * (1 - Math.exp(-dt / HILL_EASE));
+      if (w && h) draw();
     }
 
     function onPointer(e) {
@@ -192,35 +202,47 @@
       pointer.movedAt = performance.now();
     }
 
-    const sizer = new ResizeObserver(() => { if (resize()) draw(performance.now()); });
-
-    function start() {
-      if (!resize()) return;
-      sizer.observe(canvas);
-      if (!live) { draw(performance.now()); return; }
-      host.addEventListener('pointermove', onPointer, { passive: true });
+    function play() {
+      if (raf) return;
+      lastFrame = performance.now();
       raf = requestAnimationFrame(frame);
     }
 
-    function stop() {
+    function pause() {
       cancelAnimationFrame(raf);
       raf = 0;
-      sizer.disconnect();
-      host.removeEventListener('pointermove', onPointer);
-      pointer.strength = 0;
-      pointer.movedAt = -Infinity;
     }
 
-    // A canvas inside a modal has no size until the modal opens, and should not
-    // run while it is closed. Watch the class, the same way the carousels do.
-    const modal = canvas.closest('.modal');
+    // Draws the first frame, and a fresh one whenever the size changes, playing
+    // or not. A canvas inside a modal has no size until the modal opens.
+    new ResizeObserver(() => { if (resize()) draw(); }).observe(canvas);
+    if (reduceMotion) return;
+
+    host.addEventListener('pointermove', onPointer, { passive: true });
+
     if (modal) {
+      // Watch the class, the same way the carousels do.
       new MutationObserver(() => {
-        if (modal.classList.contains('is-open')) { if (!raf) start(); }
-        else stop();
+        if (modal.classList.contains('is-open')) { play(); return; }
+        pause();
+        pointer.strength = 0;  // the next opening starts without a hill
+        pointer.movedAt = -Infinity;
       }).observe(modal, { attributes: true, attributeFilter: ['class'] });
     } else {
-      start();
+      let onScreen = false;
+      const update = () => {
+        const covered = document.querySelector('.modal.is-open');
+        if (onScreen && !covered && !host.classList.contains('is-filtered')) play();
+        else pause();
+      };
+      new IntersectionObserver(entries => {
+        onScreen = entries[entries.length - 1].isIntersecting;
+        update();
+      }).observe(host);
+      // Filtering the column out and opening any modal are both class changes.
+      // Watched from the body because the resume modal is added after load.
+      new MutationObserver(update)
+        .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
     }
   }
 

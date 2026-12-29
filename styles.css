@@ -11,6 +11,13 @@
   --gray-mid: #2E2E2E;
   --gray-lite:#888888;
 
+  /* ThirdFirst's own palette, used only by its column and modal */
+  --tf-ground: #1b1d13;
+  --tf-cream:  #f6f1ea;
+  --tf-pin:    #d9654c;
+  --tf-line:   rgba(142, 158, 93, 0.36);
+  --tf-index:  rgba(178, 190, 137, 0.6);
+
   --nav-h: 56px;
   --col-w: 380px;
   --col-hero-w: 460px;
@@ -293,12 +300,22 @@ html, body {
   opacity: 0.55;
 }
 
-/* ThirdFirst has no photo yet; placeholder art until one exists. */
+/* ThirdFirst: a still frame of the contour terrain its modal animates. The fade
+   sits above the canvas so the column text stays readable. */
 .col-bg--thirdfirst {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/placeholder.svg') center / cover no-repeat;
+  background: var(--tf-ground);
   opacity: 0.55;
+}
+.col-bg--thirdfirst canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.col-bg--thirdfirst::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%);
 }
 
 .col-bg--dogwatch {
@@ -1244,6 +1261,57 @@ html, body {
   align-items: center;
   justify-content: center;
   backdrop-filter: blur(4px);
+}
+
+/* ── THIRDFIRST MODAL ── */
+/* Swapping the tokens re-themes every shared modal part without new rules. */
+.modal-box--thirdfirst {
+  --red:       var(--tf-pin);
+  --white:     var(--tf-cream);
+  --gray:      var(--tf-ground);
+  --gray-mid:  #3a3f28;
+  --gray-lite: rgba(246, 241, 234, 0.78);
+}
+.tf-terrain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.modal-box--thirdfirst .project-modal-media { background: none; }
+.modal-box--thirdfirst .project-modal-content {
+  position: relative;
+  background: rgba(27, 29, 19, 0.72);
+}
+/* no scrollbar here to push the date clear of the close button */
+.modal-box--thirdfirst .project-modal-meta { padding-right: 22px; }
+.modal-box--thirdfirst .project-modal-title {
+  font-family: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  font-size: 2.7rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+.tf-pin {
+  position: absolute;
+  left: 42%;
+  top: 44%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.tf-pin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tf-pin);
+}
+.tf-pin-label {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--tf-cream);
 }
 
 /* mobile: stack vertically */

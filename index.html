@@ -7,7 +7,7 @@
   <link rel="icon" type="image/jpeg" href="Images/Uchiha.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@300;400;500;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Newsreader&family=Space+Grotesk:wght@300;400;500;700&display=swap" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="preload" as="image" href="Images/Profile/mmexport1751084857485.webp" type="image/webp" fetchpriority="high" />
   <link rel="preload" as="image" href="Images/Garden/20250719_115730_cpy.webp" type="image/webp" />
@@ -123,10 +123,10 @@ challenge is just figuring out where to start.
       <div class="col-bg col-bg--skills"></div>
     </section>
 
-    <!-- COLUMN — ThirdFirst (incoming). No modal: the CIIA rules out client
-         names, metrics and architecture without written approval, so this
-         stays at role, dates and place until there is something cleared to say. -->
-    <section class="col col-project" data-type="experience" data-skills="ml-ai,tools">
+    <!-- COLUMN — ThirdFirst (incoming). The CIIA rules out client names, metrics
+         and architecture without written approval, so the card and its modal stay
+         at role, dates and place until there is something cleared to say. -->
+    <section class="col col-project" data-type="experience" data-skills="ml-ai,tools" data-project-modal="project-thirdfirst">
       <div class="col-inner">
         <div class="project-text-box">
           <div class="section-label">03 &nbsp;/&nbsp; EXPERIENCE</div>
@@ -144,7 +144,7 @@ challenge is just figuring out where to start.
           </div>
         </div>
       </div>
-      <div class="col-bg col-bg--thirdfirst"></div>
+      <div class="col-bg col-bg--thirdfirst"><canvas data-terrain="still" aria-hidden="true"></canvas></div>
     </section>
 
     <!-- COLUMN — Skrypt Health Experience -->
@@ -654,6 +654,40 @@ challenge is just figuring out where to start.
     </div>
   </div>
 
+  <!-- Experience Modal — ThirdFirst. Themed after thirdfirst.com: its palette and
+       a contour map that answers the pointer (terrain.js), pinned on Richmond Hill. -->
+  <div class="modal" id="project-thirdfirst">
+    <div class="modal-box modal-box--project modal-box--thirdfirst">
+      <canvas class="tf-terrain" data-terrain="live" aria-hidden="true"></canvas>
+      <button class="modal-close">✕</button>
+      <div class="project-modal-media">
+        <div class="tf-pin">
+          <span class="tf-pin-dot" data-terrain-peak></span>
+          <span class="tf-pin-label">43°53′N 79°26′W</span>
+        </div>
+      </div>
+      <div class="project-modal-content">
+        <div class="project-modal-meta">
+          <span class="project-modal-num">03</span>
+          <span class="project-modal-date">Jan 2027 – Apr 2027</span>
+        </div>
+        <h2 class="project-modal-title">ThirdFirst</h2>
+        <p class="project-modal-sub">Incoming Forward Deployed Engineer &middot; Richmond Hill, ON</p>
+        <p class="project-modal-body">
+          ThirdFirst works on bringing useful, integrated AI to the rest of the economy.
+        </p>
+        <p class="project-modal-body">
+          I'm joining in person for Winter 2027 as a member of the <strong>core staff</strong>,
+          building and deploying software <strong>directly with customers</strong>.
+        </p>
+        <div class="project-modal-stack">
+          <span>Forward Deployed</span><span>AI</span><span>Winter 2027</span>
+        </div>
+        <a href="https://www.thirdfirst.com" class="cta-btn" target="_blank" rel="noopener">VISIT THIRDFIRST.COM ›</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Experience Modal — Skrypt Health -->
   <div class="modal" id="project-skrypt">
     <div class="modal-box modal-box--project">
@@ -941,6 +975,7 @@ challenge is just figuring out where to start.
   </div>
 
   <script src="script.js"></script>
+  <script src="terrain.js"></script>
   <script src="resume-include.js"></script>
 </body>
 </html>

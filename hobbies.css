@@ -29,9 +29,54 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
 /* ── PAGE HERO ── */
 .hobbies-hero {
+  position: relative;
+  z-index: 0;
   margin-bottom: 80px;
-  border-bottom: 1px solid var(--gray-mid);
-  padding-bottom: 48px;
+  padding-bottom: 49px;
+}
+
+/* Full-width water behind the title, from the top of the page down to the tabs.
+   It stops there: nothing moves behind the stats and tables. */
+.pond--hero {
+  --text-x: max(48px, 50vw - 502px);
+  --koi-size: 165px;
+  --petals: 16;
+  --glow-x: 1;
+  --glow-r: 620px;
+  --clear-bottom: 56px;
+  position: absolute;
+  z-index: -1;
+  top: calc(-1 * (var(--nav-h) + 60px));
+  bottom: -80px;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+}
+.pond--hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--black) 0, transparent 130px),
+    radial-gradient(ellipse 520px 300px at calc(var(--text-x) + 270px) 255px, rgba(10,10,10,0.88) 45%, transparent 100%);
+}
+
+/* On a phone the title fills the width, so open a stretch of water below it. */
+@media (max-width: 680px) {
+  .hobbies-hero { padding-bottom: 150px; }
+  .pond--hero {
+    --koi-size: 96px;
+    --koi-max: 4;
+    --petals: 9;
+    --glow-y: 0.92;
+    --glow-r: 270px;
+    --clear-bottom: 16px;
+  }
+  .pond--hero::after {
+    background:
+      linear-gradient(to top, var(--black) 0, transparent 56px),
+      linear-gradient(to bottom, rgba(10,10,10,0.6) 330px, transparent 390px);
+  }
 }
 
 .hobbies-hero .section-label {
@@ -715,10 +760,33 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
 
 /* ── VOLLEYBALL PLACEHOLDER ── */
 .hobby-placeholder {
+  position: relative;
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
   border: 1px solid var(--gray-mid);
   border-radius: 4px;
+  overflow: hidden;
   padding: 80px 40px;
   text-align: center;
+}
+.pond--box {
+  --koi-size: 140px;
+  --petals: 9;
+  --glow-y: 1;
+  --clear-top: 0px;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.pond--box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 260px 120px at center, rgba(10,10,10,0.88) 40%, transparent 100%);
 }
 
 .hobby-placeholder-label {

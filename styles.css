@@ -325,10 +325,40 @@ html, body {
   opacity: 0.55;
 }
 
+/* ── KOI POND ── (pond.js)
+   Night water with a red lantern glowing off one corner. pond.js reads the same
+   --glow-* values, so ripples crossing the glow catch red and the rest catch
+   moonlight. */
+.pond,
 .col-bg--end {
-  /* Quiet close: near-black field with a trace of red in one corner. */
-  background: linear-gradient(160deg, var(--red-dark) 0%, var(--black) 55%);
-  opacity: 0.35;
+  --koi-size: 150px;  /* body length, before the tail fin */
+  --petals: 12;
+  --glow-x: 0;        /* the glow's centre, as a share of the pond's width... */
+  --glow-y: 0;        /* ...and height */
+  --glow-r: 460px;
+  --clear-top: 80px;  /* no koi under the nav */
+  background:
+    radial-gradient(circle var(--glow-r) at calc(var(--glow-x) * 100%) calc(var(--glow-y) * 100%),
+      rgba(143, 31, 43, 0.62) 0%, rgba(143, 31, 43, 0.26) 38%, transparent 100%),
+    var(--black);
+}
+.pond canvas,
+.col-bg--end canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The pond carries the closing column, so it never dims the way photos do.
+   The fade sits over the canvas and keeps the text readable. */
+.col-end .col-bg--end,
+.col-end:hover .col-bg--end,
+.col-end.is-in-view .col-bg.col-bg--end { opacity: 1; }
+.col-bg--end::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10,10,10,0.94) 0, rgba(10,10,10,0.88) 320px, transparent 470px);
 }
 
 /* The email is the one action in the column, so it carries the weight. */

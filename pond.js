@@ -10,7 +10,8 @@
    Text inside the enclosing [data-pond-host] is kept clear: koi steer around it,
    and any part of one that does cross goes dark. A pond only runs while it is on
    screen, the tab is visible and no modal is open. Visitors who prefer reduced
-   motion get one composed still frame. Colours and sizes come from CSS custom
+   motion get one composed still frame. A koi from elsewhere can join a pond and
+   leave it again through window.koi (see stream.js). Colours and sizes come from CSS custom
    properties. */
 (() => {
   const canvases = document.querySelectorAll('canvas[data-pond]');
@@ -294,7 +295,7 @@
     g.stroke();
     return c;
   }
-  const PETALS = [['#f3cdd1', '#d9808b'], ['#f8dfe0', '#e3a0a8'], ['#eab4bb', '#c95f6d']];
+  const petalArt = [['#f3cdd1', '#d9808b'], ['#f8dfe0', '#e3a0a8'], ['#eab4bb', '#c95f6d']].map(paintPetal);
 
   // ── MOTION ──
   const SAMPLES     = 40;     // points along the drawn spine, tail fin included
@@ -312,11 +313,210 @@
   // and radians a second. Where their crests meet there is a brief, narrow glint.
   const SWELL = [[.02, .105, .9], [-.025, .088, .7], [.007, .064, .55], [-.011, .137, 1.2]];
 
+  // A new koi of this variety, lying straight behind its nose at (x, y).
+  function hatch(variety, len, x, y, heading, curl = 0) {
+    return {
+      variety, len, heading, turn: 0, speed: len * CRUISE, phase: 0,
+      node: Array.from({ length: NODES }, (_, n) => {
+        const back = n * len * REACH / (NODES - 1), bend = heading - back / len * curl;
+        return { x: x - Math.cos(bend) * back, y: y - Math.sin(bend) * back };
+      }),
+      depth: 0, deep: 0, dim: [0, 0, 0, 0], effort: 1, effortAt: 0, fold: 0,
+      bold: 1, interest: 0, bored: 0,
+      alarm: 0, fleeX: 0, fleeY: 0, goal: null, goalAt: 0, shown: 0, skin: null, fin: null,
+      px: new Float32Array(SAMPLES), py: new Float32Array(SAMPLES),
+      nx: new Float32Array(SAMPLES), ny: new Float32Array(SAMPLES),
+    };
+  }
+
+  // Turn towards an angle, `keen` radians a second for each radian off course.
+  function steer(k, angle, dt, keen, agility, nimble) {
+    const want = clamp(wrap(angle - k.heading) * keen, -agility, agility);
+    k.turn += (want - k.turn) * ease(dt, nimble);
+    k.heading += k.turn * dt;
+  }
+
+  // Swim at the speed set, beating the tail and folding the fins to suit, and tow
+  // the body behind the head: each point follows the one in front, within the bend
+  // a spine allows.
+  function swimOn(k, dt) {
+    const { node, len } = k, head = node[0], rate = k.speed / len;
+    k.phase += dt * TAU * (.42 + 1.5 * rate) * (.55 + .45 * k.effort);
+    k.fold += (clamp((rate - .45) / .9, 0, 1) - k.fold) * ease(dt, .18);
+    head.x += Math.cos(k.heading) * k.speed * dt;
+    head.y += Math.sin(k.heading) * k.speed * dt;
+    const seg = len * REACH / (NODES - 1), bend = .15 + .1 * k.alarm;
+    let prev = k.heading + Math.PI;
+    for (let n = 1; n < NODES; n++) {
+      const a = node[n - 1], b = node[n];
+      let ang = Math.atan2(b.y - a.y, b.x - a.x);
+      ang = prev + clamp(wrap(ang - prev), -bend, bend);
+      b.x = a.x + Math.cos(ang) * seg;
+      b.y = a.y + Math.sin(ang) * seg;
+      prev = ang;
+    }
+  }
+
+  // Draws koi on a canvas. `view` says where the canvas is: its top left corner
+  // (x, y) in the koi's own coordinates, its dpr, and slope(x, y), which writes the
+  // slope of the water there to view.sx and view.sy.
+  function brush(ctx, view) {
+    // The drawn spine: the chain smoothed, plus the swimming wave that grows
+    // towards the tail, then bent by whatever the surface is doing above it.
+    function pose(k) {
+      const { node, len, px, py, nx, ny } = k;
+      const rate = k.speed / len;
+      const amp = len * (.018 + .042 * Math.min(1, rate / 1.1)) * (.3 + .7 * k.effort);
+      for (let i = 0; i < SAMPLES; i++) {
+        const s = i / (SAMPLES - 1), f = s * (NODES - 1), n = Math.min(NODES - 2, Math.floor(f)), t = f - n;
+        const p0 = node[Math.max(0, n - 1)], p1 = node[n], p2 = node[n + 1], p3 = node[Math.min(NODES - 1, n + 2)];
+        const t2 = t * t, t3 = t2 * t;
+        const x = .5 * (2 * p1.x + (p2.x - p0.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (3 * p1.x - p0.x - 3 * p2.x + p3.x) * t3);
+        const y = .5 * (2 * p1.y + (p2.y - p0.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (3 * p1.y - p0.y - 3 * p2.y + p3.y) * t3);
+        const tx = p2.x - p1.x, ty = p2.y - p1.y, tl = Math.hypot(tx, ty) || 1;
+        const u = s * REACH;
+        const sway = amp * (.1 + .9 * Math.pow(u, 1.7)) * Math.sin(k.phase - u * TAU / 1.12);
+        view.slope(x, y);
+        px[i] = x - view.x - ty / tl * sway - clamp(view.sx * 7, -4, 4);
+        py[i] = y - view.y + tx / tl * sway - clamp(view.sy * 7, -4, 4);
+      }
+      for (let i = 0; i < SAMPLES; i++) {
+        const a = Math.max(0, i - 1), b = Math.min(SAMPLES - 1, i + 1);
+        const tx = px[b] - px[a], ty = py[b] - py[a], tl = Math.hypot(tx, ty) || 1;
+        nx[i] = -ty / tl; ny[i] = tx / tl;
+      }
+    }
+
+    // A point u body lengths back from the nose and `off` to the side; into ox, oy.
+    let ox = 0, oy = 0;
+    function at(k, u, off) {
+      const f = clamp(u / REACH, 0, 1) * (SAMPLES - 1), i = Math.min(SAMPLES - 2, Math.floor(f)), t = f - i;
+      ox = lerp(k.px[i], k.px[i + 1], t) + lerp(k.nx[i], k.nx[i + 1], t) * off;
+      oy = lerp(k.py[i], k.py[i + 1], t) + lerp(k.ny[i], k.ny[i + 1], t) * off;
+    }
+
+    function outline(k, dx, dy, grow) {
+      ctx.beginPath();
+      for (let i = 0; i <= BODY; i++) {
+        const hw = GIRTH[i] * k.len * grow;
+        ctx.lineTo(k.px[i] + k.nx[i] * hw + dx, k.py[i] + k.ny[i] * hw + dy);
+      }
+      for (let i = BODY; i >= 0; i--) {
+        const hw = GIRTH[i] * k.len * grow;
+        ctx.lineTo(k.px[i] - k.nx[i] * hw + dx, k.py[i] - k.ny[i] * hw + dy);
+      }
+      ctx.closePath();
+    }
+
+    function drawTail(k) {
+      const L = k.len, tint = FIN_TINT[k.variety.base];
+      // The blade opens as it sweeps and narrows as it turns edge-on.
+      const spread = L * (.082 + .03 * Math.sin(k.phase * .5 + 1) * k.effort) * (1 - .35 * k.fold);
+      at(k, .94, 0); const x0 = ox, y0 = oy;
+      at(k, REACH, 0);
+      const fill = ctx.createLinearGradient(x0, y0, ox, oy);
+      fill.addColorStop(0, `rgb(${k.skin.rootTint})`);  // the fin takes over the body's colour, then clears
+      fill.addColorStop(.16, `rgba(${k.skin.rootTint}, .95)`);
+      fill.addColorStop(.42, `rgba(${tint}, .55)`);
+      fill.addColorStop(1, `rgba(${tint}, .16)`);
+      ctx.fillStyle = fill;
+      const to = (u1, o1, u2, o2) => { at(k, u1, o1); const cx = ox, cy = oy; at(k, u2, o2); ctx.quadraticCurveTo(cx, cy, ox, oy); };
+      const root = L * .025;
+      ctx.beginPath();
+      at(k, .92, root); ctx.moveTo(ox, oy);
+      to(1.09, spread * .72, REACH, spread * 1.12);
+      to(1.2, spread * .62, 1.155, 0);
+      to(1.2, -spread * .62, REACH, -spread * 1.12);
+      to(1.09, -spread * .72, .92, -root);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = `rgba(${tint}, .3)`;
+      ctx.lineWidth = Math.max(.6, L * .0045);
+      ctx.beginPath();
+      for (const side of [-1, 1]) {
+        for (let r = 0; r < 5; r++) {
+          const o = (r + .5) / 5;
+          at(k, .99, side * root * o); ctx.moveTo(ox, oy);
+          to(1.09, side * spread * .6 * o, lerp(1.14, 1.265, Math.pow(o, 1.4)), side * spread * .96 * o);
+        }
+      }
+      ctx.stroke();
+    }
+
+    function drawFin(k, u, side, scale, spread) {
+      const dpr = view.dpr;
+      const i = Math.round(u / REACH * (SAMPLES - 1));
+      const hw = halfWidth(u) * k.len * .8 * side;
+      const x = k.px[i] + k.nx[i] * hw, y = k.py[i] + k.ny[i] * hw;
+      const a = Math.atan2(-k.nx[i], k.ny[i]) + side * spread;  // swept back, then opened out
+      const cos = Math.cos(a) * scale * dpr, sin = Math.sin(a) * scale * dpr;
+      ctx.setTransform(cos, sin, sin * side, -cos * side, x * dpr, y * dpr);
+      const f = k.fin;
+      ctx.drawImage(f.image, -f.rootX, -f.rootY, f.image.width * f.scale, f.image.height * f.scale);
+    }
+
+    function drawKoi(k) {
+      if (!k.skin) return;
+      const { len, px, py, nx, ny } = k, dpr = view.dpr;
+      const show = smooth(0, 1, k.shown);
+      ctx.globalAlpha = show;
+
+      // Shadow, so one koi passing over another reads as above it.
+      ctx.fillStyle = 'rgba(0, 0, 0, .21)';
+      for (const grow of [1.18, .86]) { outline(k, -len * .04, len * .085, grow); ctx.fill(); }
+
+      const clear = n => show * (1 - .9 * k.dim[n]);  // the fins are thin, so they just fade
+      ctx.globalAlpha = clear(3);
+      drawTail(k);
+      const scull = Math.sin(k.phase * .5) * .16 * (1 - k.fold);
+      const flare = lerp(1.02, .34, k.fold);
+      for (const side of [-1, 1]) {
+        const lean = clamp(k.turn * side * .16, -.3, .3);
+        ctx.globalAlpha = clear(0);
+        drawFin(k, .235, side, 1, flare + scull * side + lean);
+        ctx.globalAlpha = clear(1);
+        drawFin(k, .56, side, .56, lerp(.72, .3, k.fold) - scull * side * .6);
+      }
+
+      // The skin, slice by slice, tail first.
+      ctx.globalAlpha = show;
+      const slice = len / BODY;
+      for (let i = BODY - 1; i >= 0; i--) {
+        const dx = px[i + 1] - px[i], dy = py[i + 1] - py[i], stretch = Math.hypot(dx, dy) / slice;
+        const ux = dx / slice, uy = dy / slice;
+        ctx.setTransform(ux * dpr, uy * dpr, nx[i] * dpr, ny[i] * dpr, px[i] * dpr, py[i] * dpr);
+        // Overlap the next slice by as much as this bend would open a gap on its outside.
+        const bend = Math.abs(nx[i] * ny[i + 1] - ny[i] * nx[i + 1]);
+        const from = i ? i * slice : -SKIN_PAD;
+        const wide = (i + 1) * slice - from + (.8 + bend * GIRTH[i] * len) / (stretch || 1);
+        const s0 = (from + SKIN_PAD) * SKIN_RES;
+        const sw = Math.min(wide * SKIN_RES, k.skin.image.width - s0);
+        ctx.drawImage(k.skin.image, s0, 0, sw, k.skin.image.height, from - i * slice, -k.skin.midY, sw / SKIN_RES, k.skin.midY * 2);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Water between us and a deeper koi.
+      if (Math.max(...k.dim) > .01) {
+        const murk = ctx.createLinearGradient(px[0], py[0], px[BODY], py[BODY]);
+        [0, .4, .8, 1].forEach((u, n) => murk.addColorStop(u, `rgba(9, 9, 11, ${k.dim[n].toFixed(3)})`));
+        ctx.fillStyle = murk;
+        outline(k, 0, 0, 1.05);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    return { pose, drawKoi };
+  }
+
+  const ponds = new Map();  // by canvas, for a koi from outside to join and leave
+
   function pond(canvas, index) {
     const ctx  = canvas.getContext('2d');
     const cast = canvas.dataset.pond.trim().split(/\s+/).map(name => KOI[name]).filter(Boolean);
     const host = canvas.closest('[data-pond-host]');
-    const petalArt = PETALS.map(paintPetal);
+    const view = { x: 0, y: 0, dpr: 1, sx: 0, sy: 0, slope };
+    const { pose, drawKoi } = brush(ctx, view);
     const pointer = { x: 0, y: 0, cx: 0, cy: 0, vx: 0, vy: 0, speed: 0, calm: 0, at: 0, inside: false, reading: false };
     const pressed = { x: 0, y: 0 };
 
@@ -410,14 +610,13 @@
       [now, before] = [before, now];
     }
 
-    // Slope of the surface at a point, written to sx, sy.
-    let sx = 0, sy = 0;
+    // Slope of the surface at a point, written to view.sx, view.sy.
     function slope(x, y) {
       const i = Math.round(x / cell), j = Math.round(y / cell);
-      if (i < 1 || j < 1 || i > cols - 2 || j > rows - 2) { sx = sy = 0; return; }
+      if (i < 1 || j < 1 || i > cols - 2 || j > rows - 2) { view.sx = view.sy = 0; return; }
       const k = j * cols + i;
-      sx = now[k + 1] - now[k - 1];
-      sy = now[k + cols] - now[k - cols];
+      view.sx = now[k + 1] - now[k - 1];
+      view.sy = now[k + cols] - now[k - cols];
     }
 
     function moveSwell() {
@@ -517,7 +716,7 @@
       w = canvas.clientWidth;
       h = canvas.clientHeight;
       if (!w || !h) return false;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = view.dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width  = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       const css = getComputedStyle(canvas);
@@ -525,7 +724,8 @@
       measureQuiet(css);
       buildWater(css);
       const crowd = Math.min(cast.length, parseInt(css.getPropertyValue('--koi-max'), 10) || cast.length);
-      if (reduceMotion || koi.length !== crowd || koi[0]?.size !== size) stock(crowd, parseInt(css.getPropertyValue('--petals'), 10) || 0);
+      const own = koi.filter(k => !k.guest);
+      if (reduceMotion || own.length !== crowd || own[0]?.size !== size) stock(crowd, parseInt(css.getPropertyValue('--petals'), 10) || 0);
       return true;
     }
 
@@ -536,6 +736,7 @@
       clock = waveDebt = tick = 0;
       food = [];
       drops = [];
+      const guests = koi.filter(k => k.guest);
       koi = cast.slice(0, crowd).map((variety, i) => {
         const len = size * variety.size;
         const a = i / crowd * TAU + .5 + (rand() - .5) * .5;
@@ -543,19 +744,13 @@
         const x = open.x + open.w * (.5 + Math.cos(a) * .42 * ring);
         const y = open.y + open.h * (.5 + Math.sin(a) * .46 * ring);
         const heading = Math.atan2(Math.cos(a) * open.h, -Math.sin(a) * open.w) + (rand() - .5) * .4;
-        const node = Array.from({ length: NODES }, (_, n) => {
-          const back = n * len * REACH / (NODES - 1), bend = heading - back / len * .5;
-          return { x: x - Math.cos(bend) * back, y: y - Math.sin(bend) * back };
+        const k = hatch(variety, len, x, y, heading, .5);
+        return Object.assign(k, {
+          size, phase: rand() * TAU, depth: i / Math.max(1, crowd - 1), effortAt: rand() * TAU,
+          bold: .35 + .65 * rand(), bored: rand() * 2,
         });
-        return {
-          variety, len, size, node, heading, turn: 0, speed: len * CRUISE, phase: rand() * TAU,
-          depth: i / Math.max(1, crowd - 1), deep: 0, dim: [0, 0, 0, 0], effort: 1, effortAt: rand() * TAU, fold: 0,
-          bold: .35 + .65 * rand(), interest: 0, bored: rand() * 2,
-          alarm: 0, fleeX: 0, fleeY: 0, goal: null, goalAt: 0, shown: 0, skin: null, fin: null,
-          px: new Float32Array(SAMPLES), py: new Float32Array(SAMPLES),
-          nx: new Float32Array(SAMPLES), ny: new Float32Array(SAMPLES),
-        };
       });
+      koi.unshift(...guests);
       petals = Array.from({ length: petalCount }, () => {
         const p = {};
         settle(p, 0);
@@ -683,9 +878,7 @@
       if (head.x < -m) dx += 2.5; else if (head.x > w + m) dx -= 2.5;
       if (head.y < -m) dy += 2.5; else if (head.y > h + m) dy -= 2.5;
 
-      const want = clamp(wrap(Math.atan2(dy, dx) - k.heading) * (2.4 + 9 * k.alarm), -agility, agility);
-      k.turn += (want - k.turn) * ease(dt, nimble);
-      k.heading += k.turn * dt;
+      steer(k, Math.atan2(dy, dx), dt, 2.4 + 9 * k.alarm, agility, nimble);
 
       // Koi beat a few times, then coast.
       k.effortAt += dt * (.75 + .3 * k.bold);
@@ -694,24 +887,7 @@
       const goalSpeed = pace * (.72 + .5 * k.effort) * (1 - .3 * Math.min(1, Math.abs(k.turn) / 3));
       k.speed += (goalSpeed - k.speed) * ease(dt, k.alarm > .6 ? .07 : .55);
       const rate = k.speed / len;
-      k.phase += dt * TAU * (.42 + 1.5 * rate) * (.55 + .45 * k.effort);
-      k.fold += (clamp((rate - .45) / .9, 0, 1) - k.fold) * ease(dt, .18);
-
-      head.x += Math.cos(k.heading) * k.speed * dt;
-      head.y += Math.sin(k.heading) * k.speed * dt;
-
-      // The body is a chain: each point is towed by the one in front, within the
-      // bend a spine allows.
-      const seg = len * REACH / (NODES - 1), bend = .15 + .1 * k.alarm;
-      let prev = k.heading + Math.PI;
-      for (let n = 1; n < NODES; n++) {
-        const a = k.node[n - 1], b = k.node[n];
-        let ang = Math.atan2(b.y - a.y, b.x - a.x);
-        ang = prev + clamp(wrap(ang - prev), -bend, bend);
-        b.x = a.x + Math.cos(ang) * seg;
-        b.y = a.y + Math.sin(ang) * seg;
-        prev = ang;
-      }
+      swimOn(k, dt);
 
       // Quick fish leave a wake. Slow ones now and then just touch the surface.
       if (rate > .5) poke(head.x, head.y, 7, Math.min(rate, 2.2) * 1.6 * dt);
@@ -721,150 +897,6 @@
       k.deep += ((curious || bite ? .12 : 1) * k.depth * .42 - k.deep) * ease(dt, .3);
       for (let n = 0; n < 4; n++) k.dim[n] = Math.max(k.deep, inQuiet(k.node[n * 4].x, k.node[n * 4].y) * .94);
       if (k.skin) k.shown = Math.min(1, k.shown + dt / .9);
-    }
-
-    // The drawn spine: the chain smoothed, plus the swimming wave that grows
-    // towards the tail, then bent by whatever the surface is doing above it.
-    function pose(k) {
-      const { node, len, px, py, nx, ny } = k;
-      const rate = k.speed / len;
-      const amp = len * (.018 + .042 * Math.min(1, rate / 1.1)) * (.3 + .7 * k.effort);
-      for (let i = 0; i < SAMPLES; i++) {
-        const s = i / (SAMPLES - 1), f = s * (NODES - 1), n = Math.min(NODES - 2, Math.floor(f)), t = f - n;
-        const p0 = node[Math.max(0, n - 1)], p1 = node[n], p2 = node[n + 1], p3 = node[Math.min(NODES - 1, n + 2)];
-        const t2 = t * t, t3 = t2 * t;
-        const x = .5 * (2 * p1.x + (p2.x - p0.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (3 * p1.x - p0.x - 3 * p2.x + p3.x) * t3);
-        const y = .5 * (2 * p1.y + (p2.y - p0.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (3 * p1.y - p0.y - 3 * p2.y + p3.y) * t3);
-        const tx = p2.x - p1.x, ty = p2.y - p1.y, tl = Math.hypot(tx, ty) || 1;
-        const u = s * REACH;
-        const sway = amp * (.1 + .9 * Math.pow(u, 1.7)) * Math.sin(k.phase - u * TAU / 1.12);
-        slope(x, y);
-        px[i] = x - ty / tl * sway - clamp(sx * 7, -4, 4);
-        py[i] = y + tx / tl * sway - clamp(sy * 7, -4, 4);
-      }
-      for (let i = 0; i < SAMPLES; i++) {
-        const a = Math.max(0, i - 1), b = Math.min(SAMPLES - 1, i + 1);
-        const tx = px[b] - px[a], ty = py[b] - py[a], tl = Math.hypot(tx, ty) || 1;
-        nx[i] = -ty / tl; ny[i] = tx / tl;
-      }
-    }
-
-    // A point u body lengths back from the nose and `off` to the side; into ox, oy.
-    let ox = 0, oy = 0;
-    function at(k, u, off) {
-      const f = clamp(u / REACH, 0, 1) * (SAMPLES - 1), i = Math.min(SAMPLES - 2, Math.floor(f)), t = f - i;
-      ox = lerp(k.px[i], k.px[i + 1], t) + lerp(k.nx[i], k.nx[i + 1], t) * off;
-      oy = lerp(k.py[i], k.py[i + 1], t) + lerp(k.ny[i], k.ny[i + 1], t) * off;
-    }
-
-    function outline(k, dx, dy, grow) {
-      ctx.beginPath();
-      for (let i = 0; i <= BODY; i++) {
-        const hw = GIRTH[i] * k.len * grow;
-        ctx.lineTo(k.px[i] + k.nx[i] * hw + dx, k.py[i] + k.ny[i] * hw + dy);
-      }
-      for (let i = BODY; i >= 0; i--) {
-        const hw = GIRTH[i] * k.len * grow;
-        ctx.lineTo(k.px[i] - k.nx[i] * hw + dx, k.py[i] - k.ny[i] * hw + dy);
-      }
-      ctx.closePath();
-    }
-
-    function drawTail(k) {
-      const L = k.len, tint = FIN_TINT[k.variety.base];
-      // The blade opens as it sweeps and narrows as it turns edge-on.
-      const spread = L * (.082 + .03 * Math.sin(k.phase * .5 + 1) * k.effort) * (1 - .35 * k.fold);
-      at(k, .94, 0); const x0 = ox, y0 = oy;
-      at(k, REACH, 0);
-      const fill = ctx.createLinearGradient(x0, y0, ox, oy);
-      fill.addColorStop(0, `rgb(${k.skin.rootTint})`);  // the fin takes over the body's colour, then clears
-      fill.addColorStop(.16, `rgba(${k.skin.rootTint}, .95)`);
-      fill.addColorStop(.42, `rgba(${tint}, .55)`);
-      fill.addColorStop(1, `rgba(${tint}, .16)`);
-      ctx.fillStyle = fill;
-      const to = (u1, o1, u2, o2) => { at(k, u1, o1); const cx = ox, cy = oy; at(k, u2, o2); ctx.quadraticCurveTo(cx, cy, ox, oy); };
-      const root = L * .025;
-      ctx.beginPath();
-      at(k, .92, root); ctx.moveTo(ox, oy);
-      to(1.09, spread * .72, REACH, spread * 1.12);
-      to(1.2, spread * .62, 1.155, 0);
-      to(1.2, -spread * .62, REACH, -spread * 1.12);
-      to(1.09, -spread * .72, .92, -root);
-      ctx.closePath();
-      ctx.fill();
-      ctx.strokeStyle = `rgba(${tint}, .3)`;
-      ctx.lineWidth = Math.max(.6, L * .0045);
-      ctx.beginPath();
-      for (const side of [-1, 1]) {
-        for (let r = 0; r < 5; r++) {
-          const o = (r + .5) / 5;
-          at(k, .99, side * root * o); ctx.moveTo(ox, oy);
-          to(1.09, side * spread * .6 * o, lerp(1.14, 1.265, Math.pow(o, 1.4)), side * spread * .96 * o);
-        }
-      }
-      ctx.stroke();
-    }
-
-    function drawFin(k, u, side, scale, spread) {
-      const i = Math.round(u / REACH * (SAMPLES - 1));
-      const hw = halfWidth(u) * k.len * .8 * side;
-      const x = k.px[i] + k.nx[i] * hw, y = k.py[i] + k.ny[i] * hw;
-      const a = Math.atan2(-k.nx[i], k.ny[i]) + side * spread;  // swept back, then opened out
-      const cos = Math.cos(a) * scale * dpr, sin = Math.sin(a) * scale * dpr;
-      ctx.setTransform(cos, sin, sin * side, -cos * side, x * dpr, y * dpr);
-      const f = k.fin;
-      ctx.drawImage(f.image, -f.rootX, -f.rootY, f.image.width * f.scale, f.image.height * f.scale);
-    }
-
-    function drawKoi(k) {
-      if (!k.skin) return;
-      const { len, px, py, nx, ny } = k;
-      const show = smooth(0, 1, k.shown);
-      ctx.globalAlpha = show;
-
-      // Shadow, so one koi passing over another reads as above it.
-      ctx.fillStyle = 'rgba(0, 0, 0, .21)';
-      for (const grow of [1.18, .86]) { outline(k, -len * .04, len * .085, grow); ctx.fill(); }
-
-      const clear = n => show * (1 - .9 * k.dim[n]);  // the fins are thin, so they just fade
-      ctx.globalAlpha = clear(3);
-      drawTail(k);
-      const scull = Math.sin(k.phase * .5) * .16 * (1 - k.fold);
-      const flare = lerp(1.02, .34, k.fold);
-      for (const side of [-1, 1]) {
-        const lean = clamp(k.turn * side * .16, -.3, .3);
-        ctx.globalAlpha = clear(0);
-        drawFin(k, .235, side, 1, flare + scull * side + lean);
-        ctx.globalAlpha = clear(1);
-        drawFin(k, .56, side, .56, lerp(.72, .3, k.fold) - scull * side * .6);
-      }
-
-      // The skin, slice by slice, tail first.
-      ctx.globalAlpha = show;
-      const slice = len / BODY;
-      for (let i = BODY - 1; i >= 0; i--) {
-        const dx = px[i + 1] - px[i], dy = py[i + 1] - py[i], stretch = Math.hypot(dx, dy) / slice;
-        const ux = dx / slice, uy = dy / slice;
-        ctx.setTransform(ux * dpr, uy * dpr, nx[i] * dpr, ny[i] * dpr, px[i] * dpr, py[i] * dpr);
-        // Overlap the next slice by as much as this bend would open a gap on its outside.
-        const bend = Math.abs(nx[i] * ny[i + 1] - ny[i] * nx[i + 1]);
-        const from = i ? i * slice : -SKIN_PAD;
-        const wide = (i + 1) * slice - from + (.8 + bend * GIRTH[i] * len) / (stretch || 1);
-        const s0 = (from + SKIN_PAD) * SKIN_RES;
-        const sw = Math.min(wide * SKIN_RES, k.skin.image.width - s0);
-        ctx.drawImage(k.skin.image, s0, 0, sw, k.skin.image.height, from - i * slice, -k.skin.midY, sw / SKIN_RES, k.skin.midY * 2);
-      }
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      // Water between us and a deeper koi.
-      if (Math.max(...k.dim) > .01) {
-        const murk = ctx.createLinearGradient(px[0], py[0], px[BODY], py[BODY]);
-        [0, .4, .8, 1].forEach((u, n) => murk.addColorStop(u, `rgba(9, 9, 11, ${k.dim[n].toFixed(3)})`));
-        ctx.fillStyle = murk;
-        outline(k, 0, 0, 1.05);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
     }
 
     // ── Petals and food ──
@@ -879,8 +911,8 @@
         return;
       }
       slope(p.x, p.y);
-      p.vx += (5 - p.vx) * ease(dt, 2.2) - sx * 260 * dt;
-      p.vy += (3 - p.vy) * ease(dt, 2.2) - sy * 260 * dt;
+      p.vx += (5 - p.vx) * ease(dt, 2.2) - view.sx * 260 * dt;
+      p.vy += (3 - p.vy) * ease(dt, 2.2) - view.sy * 260 * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.turn += (p.spin * .35 + (p.vx - 5) * .012) * dt;
@@ -928,7 +960,7 @@
         const f = food[i];
         f.age += dt;
         slope(f.x, f.y);
-        f.x -= sx * 40 * dt; f.y -= sy * 40 * dt;
+        f.x -= view.sx * 40 * dt; f.y -= view.sy * 40 * dt;
         if (f.age > FOOD_LIFE) food.splice(i, 1);
       }
       waveDebt += dt;
@@ -1026,6 +1058,17 @@
     }
     const update = () => { if (canRun()) start(); else stop(); };
 
+    // A visiting koi keeps its place in the window as it changes hands.
+    const move = (k, sign) => {
+      const box = canvas.getBoundingClientRect();
+      for (const n of k.node) { n.x += sign * box.left; n.y += sign * box.top; }
+    };
+    ponds.set(canvas, {
+      get open() { return !!raf; },
+      join(k) { move(k, -1); k.guest = true; k.goal = null; koi.unshift(k); },
+      leave(k) { move(k, 1); koi.splice(koi.indexOf(k), 1); },
+    });
+
     new IntersectionObserver(entries => {
       onScreen = entries[entries.length - 1].isIntersecting;
       update();
@@ -1043,4 +1086,7 @@
   }
 
   canvases.forEach(pond);
+
+  // For the koi that travels the page (stream.js).
+  window.koi = { KOI, hatch, steer, swimOn, brush, dress, petalArt, ponds };
 })();

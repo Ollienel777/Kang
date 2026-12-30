@@ -367,13 +367,17 @@ html, body {
 }
 
 /* The faint water over everything else (water.js). Under the nav and the modals. */
-.water {
+.water,
+.travelling-koi,
+.landing-petals {
   position: fixed;
   top: 0;
   left: 0;
   z-index: 95;
   pointer-events: none;
 }
+.travelling-koi { z-index: 89; }  /* under the filter bar */
+.landing-petals { z-index: 96; width: 100%; height: 100%; }
 
 /* The email is the one action in the column, so it carries the weight. */
 .end-email {

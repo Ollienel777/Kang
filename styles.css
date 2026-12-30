@@ -396,6 +396,7 @@ html, body {
 .landing-petals { z-index: 96; width: 100%; height: 100%; }
 
 /* The email is the one action in the column, so it carries the weight. */
+.end-mail { position: relative; display: flex; align-self: flex-start; }
 .end-email {
   display: inline-block;
   font-family: var(--font-body);
@@ -1013,9 +1014,8 @@ html, body {
   color: var(--red);
   text-transform: uppercase;
 }
-.contact-copied {  /* beside the label, once the address is copied (copy-email.js) */
+.copied {  /* once the address is copied (copy-email.js) */
   position: absolute;
-  left: 52px; top: 0;
   font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -1026,7 +1026,9 @@ html, body {
   transition: opacity 0.25s, transform 0.25s;
   pointer-events: none;
 }
-.contact-copied.is-shown { opacity: 1; transform: none; }
+.copied.is-shown { opacity: 1; transform: none; }
+.contact-list .copied { left: 52px; top: 0; }         /* beside its label */
+.end-mail .copied { left: calc(100% + 14px); top: 0.9em; }  /* beside the address */
 .contact-list li { position: relative; }
 .contact-list a {
   font-size: 0.85rem;

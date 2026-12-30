@@ -330,7 +330,7 @@
       }),
       depth: 0, deep: 0, dim: [0, 0, 0, 0], effort: 1, effortAt: 0, fold: 0,
       bold: 1, interest: 0, bored: 0,
-      alarm: 0, fleeX: 0, fleeY: 0, goal: null, goalAt: 0, shown: 0, skin: null, fin: null,
+      alarm: 0, fleeX: 0, fleeY: 0, goal: null, goalAt: 0, after: null, trying: 0, lost: null, shown: 0, skin: null, fin: null,
       px: new Float32Array(SAMPLES), py: new Float32Array(SAMPLES),
       nx: new Float32Array(SAMPLES), ny: new Float32Array(SAMPLES),
     };
@@ -868,7 +868,7 @@
 
       let bite = null, biteAt = len * 3.4;
       for (const f of food) {
-        if (f.age < 0) continue;
+        if (f.age < 0 || f === k.lost) continue;
         const d = Math.hypot(f.x - head.x, f.y - head.y);
         if (d < biteAt) { biteAt = d; bite = f; }
       }
@@ -883,6 +883,21 @@
       } else if (bite) {
         dx = bite.x - head.x; dy = bite.y - head.y;
         pace *= biteAt < len * .5 ? 1.5 : 2.7; agility = 3; nimble = .16;
+        // At that speed a koi cannot turn tightly enough for food beside it, and would
+        // circle it for good. So close by it brakes and comes round first...
+        if (biteAt < len * 1.1) {
+          const facing = Math.cos(wrap(Math.atan2(dy, dx) - k.heading));
+          pace *= clamp(.2 + facing, .1, 1); agility = 5; nimble = .11; settle = .16;
+          // ...then sucks it in from just in front of its mouth...
+          if (biteAt < len * .2 && facing > .3) {
+            const pull = ease(dt, .12);
+            bite.x -= dx * pull; bite.y -= dy * pull;
+          }
+          // ...and one it still cannot get to, it leaves.
+          k.trying = k.after === bite ? k.trying + dt : 0;
+          k.after = bite;
+          if (k.trying > 4) k.lost = bite;
+        }
         if (biteAt < len * .07) {
           food.splice(food.indexOf(bite), 1);
           drop(bite.x, bite.y, .34);

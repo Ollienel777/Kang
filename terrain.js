@@ -54,6 +54,9 @@
   // steeper one that still shows as rings around the pointer.
   const HILL_MODAL  = { width: 160, height: 0.36 };
   const HILL_COLUMN = { width: 92,  height: 0.6 };
+  // How far the site's water (water.js) lifts the column's map as it passes, so a
+  // wake reads as contour lines too.
+  const RIPPLE      = 0.26;
   const HILL_LINGER = 1200;   // ms the hill holds after the pointer stops
   const HILL_EASE   = 450;    // ms time constant for the hill rising and settling
 
@@ -114,6 +117,8 @@
     function draw() {
       const t = clock * DRIFT + 7.3;
       const scale = 1 / Math.max(320, 0.34 * Math.min(w, 1600));
+      const at = col && window.siteWater?.moving && canvas.getBoundingClientRect();
+      const water = at && window.siteWater.reaches(at) ? window.siteWater : null;
 
       for (let j = 0; j < rows; j++) {
         const y = j * cell;
@@ -130,6 +135,7 @@
             const dx = x - pointer.x, dy = y - pointer.y;
             v += hill.height * pointer.strength * Math.exp(-(dx * dx + dy * dy) / hill2);
           }
+          if (water) v += RIPPLE * water.height(at.left + x, at.top + y);
           field[j * cols + i] = v;
         }
       }

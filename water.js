@@ -4,10 +4,13 @@
    ends in the pond.
 
    Nothing runs until the pointer moves, only the disturbed part of the surface is
-   worked out, and it all stops once the water is still. Wherever a canvas already
-   answers the pointer (the ponds, the ThirdFirst map) this one keeps out of the way,
-   and it rests while a modal is open. Ripples belong to the page, so they scroll
-   with it. Visitors who prefer reduced motion get no water. A slow machine gets
+   worked out, and it all stops once the water is still. The ponds have water of
+   their own, so this one keeps out of them, and it rests while a modal is open.
+   Ripples belong to the page, so they scroll with it.
+
+   Other scripts reach the water through window.siteWater, in window coordinates:
+   the ThirdFirst map (terrain.js) bends to it, and the travelling koi and the
+   landing petals (stream.js) stir it. Visitors who prefer reduced motion get no water. A slow machine gets
    coarser water, and if that is still too much for it, none. */
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -24,8 +27,7 @@
   const scroller = document.querySelector('.world');  // the home page scrolls sideways in here
   // Ponds go dark towards their text (--dark-from, --dark-to: px above the bottom edge),
   // and this water fades in as they do.
-  const taken = [...document.querySelectorAll('canvas[data-pond], canvas[data-terrain]')]
-    .filter(c => !c.closest('.modal')).map(el => ({ el, from: 0, to: 0 }));
+  const taken = [...document.querySelectorAll('canvas[data-pond]')].map(el => ({ el, from: 0, to: 0 }));
   const canvas   = document.createElement('canvas');
   canvas.className = 'water';
   canvas.setAttribute('aria-hidden', 'true');
@@ -118,7 +120,7 @@
     for (let n = drops.length - 1; n >= 0; n--) {  // something landing bobs, which makes several rings
       const d = drops[n];
       d.age += STEP;
-      poke(d.i, d.j, 8, .95 * Math.cos(d.age * 19) * Math.exp(-d.age / .2));
+      poke(d.i, d.j, 8, d.strength * Math.cos(d.age * 19) * Math.exp(-d.age / .2));
       if (d.age > .8) drops.splice(n, 1);
     }
     if (!box) return;
@@ -214,11 +216,11 @@
     if (gap < 12) return;  // no need to outrun 60fps on a fast display
     last = time;
     const began = performance.now();
-    debt = Math.min(debt + gap / 1000, STEP * 4);
+    debt = Math.min(debt + gap / 1000, STEP * 2);  // never catch up more: on a slow machine that snowballs
     while (debt >= STEP) { step(); debt -= STEP; }
     draw();
     spent += performance.now() - began;
-    if (++frames < TRIAL) return;
+    if (++frames < TRIAL && !(frames > 12 && spent / frames > BUDGET * 2)) return;  // sooner if it is hopeless
     if (spent / frames > BUDGET) {
       rest();
       if (coarse > 1) { quit(); return; }
@@ -251,20 +253,46 @@
     }
     Object.assign(pointer, { x, y, cx: e.clientX, cy: e.clientY, known: true });
   }
-  function onClick(e) {
-    if (!e.detail || blocked() || isTaken(e.clientX, e.clientY)) return;  // detail 0: pressed with the keyboard
+  function drop(x, y, strength) {
+    if (gone || blocked() || isTaken(x, y)) return;
     follow();
-    drops.push({ i: (e.clientX - offX) / cell - .5, j: (e.clientY - offY) / cell - .5, age: 0 });
+    drops.push({ i: (x - offX) / cell - .5, j: (y - offY) / cell - .5, strength, age: 0 });
     wake();
   }
+  function onClick(e) {
+    if (e.detail) drop(e.clientX, e.clientY, .95);  // detail 0: pressed with the keyboard
+  }
   const onLeave = () => { pointer.known = false; };
+  let gone = false;
   function quit() {
+    gone = true;
     document.removeEventListener('pointermove', onMove);
     document.removeEventListener('click', onClick);
     (scroller || window).removeEventListener('scroll', readScroll);
     removeEventListener('resize', resize);
     canvas.remove();
   }
+
+  window.siteWater = {
+    drop,
+    get moving() { return !!box; },
+    reaches(r) {  // whether any ripple is inside this rectangle
+      return !!box && (box.r + 1) * cell + offX > r.left && box.l * cell + offX < r.right
+        && (box.b + 1) * cell + offY > r.top && box.t * cell + offY < r.bottom;
+    },
+    stir(x, y, radius, amount) {
+      if (gone || blocked() || isTaken(x, y)) return;
+      follow();
+      poke((x - offX) / cell - .5, (y - offY) / cell - .5, radius, amount);
+      wake();
+    },
+    height(x, y) {
+      const i = (x - offX) / cell - .5, j = (y - offY) / cell - .5, i0 = Math.floor(i), j0 = Math.floor(j);
+      if (i0 < 0 || j0 < 0 || i0 > cols - 2 || j0 > rows - 2) return 0;
+      const k = j0 * cols + i0, u = i - i0, v = j - j0;
+      return (now[k] * (1 - u) + now[k + 1] * u) * (1 - v) + (now[k + cols] * (1 - u) + now[k + cols + 1] * u) * v;
+    },
+  };
 
   resize();
   readScroll();

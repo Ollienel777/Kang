@@ -231,61 +231,67 @@ html, body {
     linear-gradient(to top,    rgba(10,10,10,0.92) 0%, rgba(10,10,10,0.2) 45%, transparent 70%);
   opacity: 1;
 }
+/* Photos: a fade over the picture keeps the text readable. It is a layer of its
+   own so that the water's warped copy of the photo (warp.js) fits underneath. */
+.col-bg--photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top,
+    rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%);
+}
+.warp {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .col-bg.col-bg--about {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/Garden/20250719_115730_cpy.webp') center / cover no-repeat;
+  background: url('Images/Garden/20250719_115730_cpy.webp') center / cover no-repeat;
   opacity: 0.7;
 }
 .col-about:hover .col-bg--about {
   opacity: 0.85;
 }
 .col-bg--skills {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/ColumnThumbnail/TechStack.webp') center / cover no-repeat;
+  background: url('Images/ColumnThumbnail/TechStack.webp') center / cover no-repeat;
   opacity: 0.55;
 }
 .col-bg--p1 {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/ColumnThumbnail/ClipFarm.webp') center / cover no-repeat;
+  background: url('Images/ColumnThumbnail/ClipFarm.webp') center / cover no-repeat;
   opacity: 0.55;
 }
 .col-bg--p3 {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/ColumnThumbnail/CFM_Market_Beat.webp') center / cover no-repeat;
+  background: url('Images/ColumnThumbnail/CFM_Market_Beat.webp') center / cover no-repeat;
   opacity: 0.55;
 }
 
 .col-bg--experience {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/ColumnThumbnail/Ericsson_Coop.webp') center / cover no-repeat;
+  background: url('Images/ColumnThumbnail/Ericsson_Coop.webp') center / cover no-repeat;
   opacity: 0.55;
 }
 
 .col-bg--aquanow {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/ColumnThumbnail/Aquanow.webp') center / cover no-repeat;
+  background: url('Images/ColumnThumbnail/Aquanow.webp') center / cover no-repeat;
   opacity: 0.55;
 }
 /* HUME's cover art is already near-black, so it needs less dimming than a photo */
 .col-bg--hume {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.62) 38%, rgba(0,0,0,0.15) 68%, transparent 100%),
-    url('Images/ColumnThumbnail/HUME.webp') center 32% / cover no-repeat;
+  background: url('Images/ColumnThumbnail/HUME.webp') center 32% / cover no-repeat;
   opacity: 0.75;
+}
+
+.col-bg--hume::after {
+  background: linear-gradient(to top,
+    rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.62) 38%, rgba(0,0,0,0.15) 68%, transparent 100%);
 }
 
 /* Team dinner photo. It fills the column height exactly, so only the
    horizontal position matters and centre keeps the table and faces in frame. */
 .col-bg--skrypt {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/ColumnThumbnail/Skrypt.webp') center / cover no-repeat;
+  background: url('Images/ColumnThumbnail/Skrypt.webp') center / cover no-repeat;
   opacity: 0.6;
 }
 
@@ -294,9 +300,7 @@ html, body {
 /* In flight on the demo team, shot at phone width so it fills a tall column.
    Pinned to the top so the app's demo-team banner stays in frame. */
 .col-bg--skein {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/ColumnThumbnail/Skein_InFlight.webp') center top / cover no-repeat;
+  background: url('Images/ColumnThumbnail/Skein_InFlight.webp') center top / cover no-repeat;
   opacity: 0.55;
 }
 
@@ -320,9 +324,7 @@ html, body {
 }
 
 .col-bg--dogwatch {
-  background:
-    linear-gradient(to top, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.7) 35%, rgba(0,0,0,0.2) 65%, transparent 100%),
-    url('Images/ColumnThumbnail/Dogwatch_Prize.webp') center 35% / cover no-repeat;
+  background: url('Images/ColumnThumbnail/Dogwatch_Prize.webp') center 35% / cover no-repeat;
   opacity: 0.55;
 }
 

@@ -10,8 +10,8 @@
 
    Other scripts reach the water through window.siteWater, in window coordinates:
    the ThirdFirst map (terrain.js) bends to it, and the travelling koi and the
-   landing petals (stream.js) stir it. Visitors who prefer reduced motion get no water. A slow machine gets
-   coarser water, and if that is still too much for it, none. */
+   landing petals (stream.js) stir it, and the photos bend under it (warp.js). Visitors who prefer reduced motion get no water. A slow machine gets
+   coarser water, then photos that hold still, and if that is still too much, none. */
 (() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
@@ -22,6 +22,7 @@
   const SHADE  = 70;      // the darkest a trough gets, seen over photos
   const MOON   = 236 << 16 | 228 << 8 | 226;  // moonlight, as the pixel bytes run: blue, green, red
   const BUDGET = 5;       // ms a frame, on average over TRIAL frames, before cutting back
+  const BENDS  = 3;       // ms more while the photos bend too
   const TRIAL  = 90;
 
   const scroller = document.querySelector('.world');  // the home page scrolls sideways in here
@@ -56,7 +57,7 @@
   const pointer = { x: 0, y: 0, cx: 0, cy: 0, known: false };
 
   function resize() {
-    cell = Math.min(8, Math.max(4, Math.sqrt(innerWidth * innerHeight / 40000))) * coarse;
+    cell = Math.min(10, Math.max(4, Math.sqrt(innerWidth * innerHeight / 40000))) * coarse;
     cols = Math.ceil(innerWidth / cell) + 3;   // a spare cell on each side
     rows = Math.ceil(innerHeight / cell) + 3;
     canvas.width = cols; canvas.height = rows;
@@ -197,6 +198,7 @@
       ctx.fillRect((q.left - offX) / cell, y(q.top), q.width / cell, q.height / cell);
     }
     ctx.globalCompositeOperation = 'source-over';
+    lens?.({ now, cols, rows, cell, offX, offY, box });
     if (l2 > r2) box = null; else touch(l2 - 2, t2 - 2, r2 + 2, b2 + 2, true);
   }
 
@@ -217,6 +219,7 @@
     drops = [];
     pointer.known = false;
     ctx.clearRect(0, 0, cols, rows);
+    lens?.(null);
   }
   function frame(time) {
     if (blocked() || (!box && !drops.length)) { rest(); return; }
@@ -228,13 +231,16 @@
     debt = Math.min(debt + gap / 1000, STEP * 2);  // never catch up more: on a slow machine that snowballs
     while (debt >= STEP) { step(); debt -= STEP; }
     draw();
-    spent += performance.now() - began;
-    if (++frames < TRIAL && !(frames > 12 && spent / frames > BUDGET * 2)) return;  // sooner if it is hopeless
-    if (spent / frames > BUDGET) {
+    const budget = lens ? BUDGET + BENDS : BUDGET;
+    spent += Math.min(performance.now() - began, budget * 3);  // so that one hitch is not taken for a slow machine
+    if (++frames < TRIAL && !(frames > 12 && spent / frames > budget * 2)) return;  // sooner if it is hopeless
+    if (spent / frames > budget) {
       rest();
-      if (coarse > 1) { quit(); return; }
-      coarse = 1.6;
-      resize();
+      // Cut back a step at a time: first the water is coarser, then the photos hold
+      // still, and finally there is no water.
+      if (coarse === 1) { coarse = 1.5; resize(); }
+      else if (lens) lens = null;
+      else { quit(); return; }
     }
     spent = frames = 0;
   }
@@ -273,6 +279,7 @@
   }
   const onLeave = () => { pointer.known = false; };
   let gone = false;
+  let lens = null;  // called with the water after each frame, and with null once it is still
   function quit() {
     gone = true;
     document.removeEventListener('pointermove', onMove);
@@ -284,6 +291,7 @@
 
   window.siteWater = {
     drop,
+    set lens(show) { lens = show; },
     get moving() { return !!box; },
     reaches(r) {  // whether any ripple is inside this rectangle
       return !!box && (box.r + 1) * cell + offX > r.left && box.l * cell + offX < r.right

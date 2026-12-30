@@ -7,9 +7,10 @@
    nose-in to look; sweep it past them and they bolt. A click or tap scatters a
    little food.
 
-   Text inside the enclosing [data-pond-host], or inside each of the columns that
-   data-pond-hosts selects when a pond lies under several, is kept clear: koi steer around it,
-   and any part of one that does cross goes dark. A pond only runs while it is on
+   Text inside the enclosing [data-pond-host] is kept clear: koi steer around it,
+   and any part of one that does cross goes dark. A pond that lies under whole
+   columns (data-pond-hosts selects them) has too little water left for that, so
+   there the koi swim behind the text, dimmed only where words are over them. A pond only runs while it is on
    screen, the tab is visible and no modal is open. Visitors who prefer reduced
    motion get one composed still frame. A koi from elsewhere can join a pond and
    leave it again through window.koi (see stream.js). Colours and sizes come from CSS custom
@@ -310,6 +311,9 @@
   const FAST        = 950;    // px a second: a pointer this quick is a threat
   const SLOW        = 330;    // px a second: slower than this is interesting
   const FOOD_LIFE   = 16;     // seconds before uneaten food sinks
+  const VEIL        = .8;     // how far the pond dims behind text that koi may pass under,
+  const VEIL_FINE   = .95;    // behind small print,
+  const VEIL_BIG    = .5;     // and behind titles, which need it least
   // Calm water still catches the light: four long, low swells, [x, y] radians a px
   // and radians a second. Where their crests meet there is a brief, narrow glint.
   const SWELL = [[.02, .105, .9], [-.025, .088, .7], [.007, .064, .55], [-.011, .137, 1.2]];
@@ -518,13 +522,14 @@
     const hosts = canvas.dataset.pondHosts
       ? [...document.querySelectorAll(canvas.dataset.pondHosts)]
       : [canvas.closest('[data-pond-host]')].filter(Boolean);
+    const through = !!canvas.dataset.pondHosts;  // whether koi may swim behind the text
     const view = { x: 0, y: 0, dpr: 1, sx: 0, sy: 0, slope };
     const { pose, drawKoi } = brush(ctx, view);
     const pointer = { x: 0, y: 0, cx: 0, cy: 0, vx: 0, vy: 0, speed: 0, calm: 0, at: 0, inside: false, reading: false };
     const pressed = { x: 0, y: 0 };
 
     let w = 0, h = 0, dpr = 1, size = 150;
-    let quiet = [], open = null;
+    let quiet = [], veils = [], shade = null, open = null;
     let koi = [], petals = [], food = [], drops = [];
     let raf = 0, last = 0, clock = 0, waveDebt = 0, rand = null;
 
@@ -682,44 +687,45 @@
       if (top) quiet.push({ l: -1e4, t: -1e4, r: 1e4, b: top });
       if (end < h) quiet.push({ l: -1e4, t: end, r: 1e4, b: 1e4 });
       open = { x: 0, y: top, w, h: end - top };
-      const box = canvas.getBoundingClientRect(), texts = [];
-      for (const host of hosts) {
-        const text = host.offsetWidth > 1 && !host.classList.contains('is-filtered') && textBox(host, box);
-        if (!text) continue;
-        // A gap too narrow to swim through belongs to the text.
-        const span = hosts.length > 1 ? host.getBoundingClientRect() : box;
-        const left = span.left - box.left, right = span.right - box.left;
-        if (text.l - left < size * .6) text.l = left > 1 ? left : -1e4;
-        if (text.t - top < size * .6) text.t = -1e4;
-        if (right - text.r < size * .6) text.r = right < w - 1 ? right : 1e4;
-        if (end - text.b < size * .6) text.b = 1e4;
-        quiet.push(text);
-        texts.push(text);
-      }
-      if (texts.length > 1) {  // columns side by side, with water above their text
-        open.h = clamp(Math.max(...texts.map(q => q.t)) - top, size, end - top);
-      } else if (texts.length) {
-        const [text] = texts;
-        const sides = [
-          { x: 0, y: top, w, h: text.t - top }, { x: 0, y: text.b, w, h: end - text.b },
-          { x: 0, y: top, w: text.l, h: end - top }, { x: text.r, y: top, w: w - text.r, h: end - top },
-        ].filter(s => s.w > 0 && s.h > 0);
-        if (sides.length) open = sides.reduce((a, s) => s.w * s.h > a.w * a.h ? s : a);
-      }
+      veils = [];
+      shade = null;
+      const box = canvas.getBoundingClientRect();
+      const lines = hosts.filter(host => host.offsetWidth > 1 && !host.classList.contains('is-filtered'))
+        .flatMap(host => textBoxes(host, box));
+      if (through) { veils = lines; shade = drawShade(); return; }
+      if (!lines.length) return;
+
+      const pad = 34;
+      const text = {
+        l: Math.min(...lines.map(q => q.l)) - pad, t: Math.min(...lines.map(q => q.t)) - pad,
+        r: Math.max(...lines.map(q => q.r)) + pad, b: Math.max(...lines.map(q => q.b)) + pad,
+      };
+      // A gap too narrow to swim through belongs to the text.
+      if (text.l < size * .6) text.l = -1e4;
+      if (text.t - top < size * .6) text.t = -1e4;
+      if (w - text.r < size * .6) text.r = 1e4;
+      if (end - text.b < size * .6) text.b = 1e4;
+      quiet.push(text);
+      const sides = [
+        { x: 0, y: top, w, h: text.t - top }, { x: 0, y: text.b, w, h: end - text.b },
+        { x: 0, y: top, w: text.l, h: end - top }, { x: text.r, y: top, w: w - text.r, h: end - top },
+      ].filter(s => s.w > 0 && s.h > 0);
+      if (sides.length) open = sides.reduce((a, s) => s.w * s.h > a.w * a.h ? s : a);
     }
-    function textBox(host, box) {
-      const range = document.createRange();
+    // The box of each run of text in a host, from the canvas's top left corner.
+    function textBoxes(host, box) {
+      const range = document.createRange(), boxes = [];
       const walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
-      let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
       while (walk.nextNode()) {
         if (!walk.currentNode.data.trim()) continue;
         range.selectNodeContents(walk.currentNode);
-        const c = range.getBoundingClientRect();
-        l = Math.min(l, c.left); t = Math.min(t, c.top); r = Math.max(r, c.right); b = Math.max(b, c.bottom);
+        const size = parseFloat(getComputedStyle(walk.currentNode.parentElement).fontSize);
+        const veil = size < 12 ? VEIL_FINE : size > 28 ? VEIL_BIG : VEIL;
+        for (const c of range.getClientRects()) {
+          boxes.push({ l: c.left - box.left, t: c.top - box.top, r: c.right - box.left, b: c.bottom - box.top, veil });
+        }
       }
-      if (r < l) return null;
-      const pad = 34;
-      return { l: l - box.left - pad, t: t - box.top - pad, r: r - box.left + pad, b: b - box.top + pad };
+      return boxes;
     }
     // How deep inside the text a point is: 0 outside, 1 well within.
     function inBox(q, x, y) { return smooth(-14, 26, Math.min(x - q.l, q.r - x, y - q.t, q.b - y)); }
@@ -727,6 +733,24 @@
       let deep = 0;
       for (const q of quiet) deep = Math.max(deep, inBox(q, x, y));
       return deep;
+    }
+    // How much the pond dims at a point for text the koi may pass behind.
+    function behind(x, y) {
+      let deep = 0;
+      for (const q of veils) deep = Math.max(deep, q.veil * smooth(-30, 2, Math.min(x - q.l, q.r - x, y - q.t, q.b - y)));
+      return deep;
+    }
+    // All of that as a picture, to take out of each frame: the words stay readable
+    // whatever passes, and a koi dims only where they are.
+    function drawShade() {
+      const step = 4, c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = Math.ceil(w / step); c.height = Math.ceil(h / step);
+      const img = g.createImageData(c.width, c.height);
+      for (let j = 0, n = 3; j < c.height; j++) {
+        for (let i = 0; i < c.width; i++, n += 4) img.data[n] = 255 * behind((i + .5) * step, (j + .5) * step);
+      }
+      g.putImageData(img, 0, 0);
+      return { art: c, w: c.width * step, h: c.height * step };
     }
 
     function resize() {
@@ -759,8 +783,7 @@
         const a = i / crowd * TAU + .5 + (rand() - .5) * .5;
         const ring = .5 + .3 * rand() + (i % 2) * .22;
         const x = open.x + open.w * (.5 + Math.cos(a) * .42 * ring);
-        let y = open.y + open.h * (.5 + Math.sin(a) * .46 * ring);
-        if (hosts.length > 1) while (y > open.y + 20 && inQuiet(x, y)) y -= 10;
+        const y = open.y + open.h * (.5 + Math.sin(a) * .46 * ring);
         const heading = Math.atan2(Math.cos(a) * open.h, -Math.sin(a) * open.w) + (rand() - .5) * .4;
         const k = hatch(variety, len, x, y, heading, .5);
         return Object.assign(k, {
@@ -792,7 +815,7 @@
         const x = area.x + area.w * (rand() * 1.2 - .1), y = area.y + area.h * (rand() * 1.2 - .1);
         if (inQuiet(x, y)) continue;
         const dx = x - head.x, dy = y - head.y, dist = Math.hypot(dx, dy);
-        let score = Math.cos(wrap(Math.atan2(dy, dx) - k.heading)) + Math.min(dist / k.len, 2) * .6;
+        let score = Math.cos(wrap(Math.atan2(dy, dx) - k.heading)) + Math.min(dist / k.len, 2) * .6 - .5 * behind(x, y);
         for (const o of koi) if (o !== k) {
           // Not where another is, nor where it is going.
           const at = Math.hypot(o.node[4].x - x, o.node[4].y - y), to = o.goal ? Math.hypot(o.goal.x - x, o.goal.y - y) : Infinity;
@@ -954,10 +977,11 @@
     function feed(x, y) {
       drop(x, y, 1.15);
       if (inQuiet(x, y) > .5) return;  // a ripple is enough on top of text
-      for (let i = 0; i < 4 && food.length < 14; i++) {
+      for (let i = 0; i < 4; i++) {
         const a = rand() * TAU, r = i ? 9 + rand() * 20 : 0;
         food.push({ x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, age: -i * .07, size: 2.1 + rand() * .9 });
       }
+      if (food.length > 16) food.splice(0, food.length - 16);  // the oldest has had its chance
       // Word gets round: even a bored koi will come for food.
       koi.forEach(k => { k.goalAt = 0; });
     }
@@ -996,6 +1020,11 @@
       for (let i = koi.length - 1; i >= 0; i--) { pose(koi[i]); drawKoi(koi[i]); }
       drawSurface();
       for (const p of petals) drawPetal(p);
+      if (shade) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.drawImage(shade.art, 0, 0, shade.w, shade.h);
+        ctx.globalCompositeOperation = 'source-over';
+      }
     }
 
     function frame(time) {
@@ -1044,7 +1073,7 @@
         pointer.speed = 0;
       }
       // A pointer on the text is someone reading, so it draws no crowd.
-      Object.assign(pointer, { x, y, cx: e.clientX, cy: e.clientY, at: t, inside, reading: inQuiet(x, y) > .5 });
+      Object.assign(pointer, { x, y, cx: e.clientX, cy: e.clientY, at: t, inside, reading: inQuiet(x, y) > .5 || behind(x, y) > .4 });
     }
     function onLeave() { pointer.inside = false; }
     function onDown(e) { pressed.x = e.clientX; pressed.y = e.clientY; }

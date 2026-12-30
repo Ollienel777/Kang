@@ -369,33 +369,17 @@ html, body {
 .col-end:hover .col-bg--end,
 .col-end.is-in-view .col-bg.col-bg--end { opacity: 1; }
 
-/* A fade that starts just above each column's text, however tall that is, keeps
-   the text readable. water.js reads --fade-above and --fade. */
-.over-pond .col-inner { overflow: hidden; }
-.over-pond.col .section-label {  /* doubled up to out-rank .col-project .section-label */
-  --fade-above: 137px;
-  --fade: 150px;
-  position: relative;
-  overflow: visible;
+/* The koi swim behind this text (pond.js dims them there), so it is a little
+   lighter than elsewhere and carries its own shade. */
+.over-pond {
+  --gray-lite: #b9b6b2;
+  text-shadow: 0 0 3px rgba(10,10,10,0.7), 0 0 12px rgba(10,10,10,0.85);
 }
-.over-pond .section-label::before {
+.col-bg--end::after {
   content: '';
   position: absolute;
-  z-index: -1;
-  top: calc(-1 * var(--fade-above));
-  left: -36px;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none;
-  background: linear-gradient(to bottom, transparent 0, rgba(10,10,10,0.88) var(--fade), rgba(10,10,10,0.94) 470px);
-}
-/* "Also built" is taller than its neighbour, so its fade thins out sideways where
-   the two meet; otherwise its edge cuts a line through the water. */
-.col-project--list.over-pond .section-label::before {
-  width: var(--col-w);
-  /* ...down to where the neighbour's own fade is complete */
-  -webkit-mask-image: linear-gradient(to left, transparent, black 130px), linear-gradient(to bottom, transparent 230px, black 380px);
-  mask-image: linear-gradient(to left, transparent, black 130px), linear-gradient(to bottom, transparent 230px, black 380px);
+  inset: 0;
+  background: linear-gradient(to top, rgba(10,10,10,0.45) 0, rgba(10,10,10,0.3) 45%, transparent 75%);
 }
 
 /* The faint water over everything else (water.js). Under the nav and the modals. */
@@ -1603,6 +1587,25 @@ html, body {
 
 /* Hero column accents */
 .col-hero.is-in-view .col-bg--hero     { opacity: 0.9; }
+
+/* The first blur a page draws makes the browser stop for a quarter of a second to
+   prepare it. That used to be the first hover over a card. Drawing the same blur
+   once, unseen, while the page is still black gets it over with. */
+.is-landing::after {
+  content: '';
+  position: fixed;
+  left: 0; bottom: 0;
+  width: var(--col-w);
+  height: 80%;
+  z-index: 1;
+  opacity: 0.01;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(10,10,10,0.82), transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to top, black 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, black 45%, transparent 100%);
+}
 
 /* GPU hint */
 .col { will-change: transform, opacity; }

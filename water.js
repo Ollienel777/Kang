@@ -26,22 +26,9 @@
   const TRIAL  = 90;
 
   const scroller = document.querySelector('.world');  // the home page scrolls sideways in here
-  // Ponds go dark towards their text, and this water fades in as they do: from and to
-  // are px above the bottom edge. A pond under several columns goes dark at a height of
-  // its own in each.
-  const taken = [...document.querySelectorAll('canvas[data-pond]')].flatMap(canvas =>
-    canvas.dataset.pondHosts ? [...document.querySelectorAll(canvas.dataset.pondHosts)] : [canvas]).map(el => ({ el, from: 0, to: 0 }));
-  function measureFades() {
-    for (const c of taken) {
-      const label = c.el.querySelector('.section-label'), css = getComputedStyle(label || c.el);
-      if (label) {
-        c.from = c.el.getBoundingClientRect().bottom - label.getBoundingClientRect().top + parseFloat(css.getPropertyValue('--fade-above'));
-        c.to   = c.from - parseFloat(css.getPropertyValue('--fade'));
-      } else {
-        c.from = parseFloat(css.getPropertyValue('--dark-from')) || 0;
-      }
-    }
-  }
+  // A pond may fade to black towards its bottom edge, from --dark-from px above it.
+  // This water fades in as the pond's goes.
+  const taken = [...document.querySelectorAll('canvas[data-pond]')].map(el => ({ el, from: 0 }));
   const canvas   = document.createElement('canvas');
   canvas.className = 'water';
   canvas.setAttribute('aria-hidden', 'true');
@@ -71,7 +58,7 @@
     box = null;
     drops = [];
     pointer.known = false;
-    measureFades();
+    for (const c of taken) c.from = parseFloat(getComputedStyle(c.el).getPropertyValue('--dark-from')) || 0;
   }
 
   // ── Keeping the ripples on the page as it scrolls ──
@@ -191,7 +178,7 @@
       const y = v => (v - offY) / cell;
       ctx.fillStyle = '#000';
       if (c.from) {
-        ctx.fillStyle = ctx.createLinearGradient(0, y(q.bottom - c.from), 0, y(q.bottom - c.to));
+        ctx.fillStyle = ctx.createLinearGradient(0, y(q.bottom - c.from), 0, y(q.bottom));
         ctx.fillStyle.addColorStop(0, '#000');
         ctx.fillStyle.addColorStop(1, 'transparent');
       }
@@ -318,5 +305,4 @@
   document.addEventListener('click', onClick);
   document.documentElement.addEventListener('pointerleave', onLeave);
   addEventListener('resize', resize);
-  document.fonts?.ready.then(measureFades);
 })();

@@ -128,7 +128,7 @@
     let x = lerp(LEN * 1.5, innerWidth - LEN * .8, along), y = LANE + Math.sin(clock * .7) * 5;
     if (pond?.open && along > .985) {
       const box = pondCanvas.getBoundingClientRect();
-      x = box.left + box.width * .5;
+      x = clamp(head.x, box.left + LEN * 2, box.right - LEN * 2);
       y = box.top + 190;
       if (head.x > box.left + LEN * .4 && head.y > box.top + LANE + 14 && !k.alarm) { pond.join(k); visiting = true; return; }
     }

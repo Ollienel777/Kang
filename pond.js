@@ -7,7 +7,8 @@
    nose-in to look; sweep it past them and they bolt. A click or tap scatters a
    little food.
 
-   Text inside the enclosing [data-pond-host] is kept clear: koi steer around it,
+   Text inside the enclosing [data-pond-host], or inside each of the columns that
+   data-pond-hosts selects when a pond lies under several, is kept clear: koi steer around it,
    and any part of one that does cross goes dark. A pond only runs while it is on
    screen, the tab is visible and no modal is open. Visitors who prefer reduced
    motion get one composed still frame. A koi from elsewhere can join a pond and
@@ -514,7 +515,9 @@
   function pond(canvas, index) {
     const ctx  = canvas.getContext('2d');
     const cast = canvas.dataset.pond.trim().split(/\s+/).map(name => KOI[name]).filter(Boolean);
-    const host = canvas.closest('[data-pond-host]');
+    const hosts = canvas.dataset.pondHosts
+      ? [...document.querySelectorAll(canvas.dataset.pondHosts)]
+      : [canvas.closest('[data-pond-host]')].filter(Boolean);
     const view = { x: 0, y: 0, dpr: 1, sx: 0, sy: 0, slope };
     const { pose, drawKoi } = brush(ctx, view);
     const pointer = { x: 0, y: 0, cx: 0, cy: 0, vx: 0, vy: 0, speed: 0, calm: 0, at: 0, inside: false, reading: false };
@@ -669,7 +672,7 @@
     }
 
     // ── Layout ──
-    // The box the text actually fills, and the largest stretch of open water beside it.
+    // The box each host's text actually fills, and the open water around them.
     function measureQuiet(css) {
       // Strips along the top and bottom can be kept clear as well: the nav floats
       // over one, and the water fades out through the other.
@@ -679,8 +682,33 @@
       if (top) quiet.push({ l: -1e4, t: -1e4, r: 1e4, b: top });
       if (end < h) quiet.push({ l: -1e4, t: end, r: 1e4, b: 1e4 });
       open = { x: 0, y: top, w, h: end - top };
-      if (!host) return;
-      const box = canvas.getBoundingClientRect(), range = document.createRange();
+      const box = canvas.getBoundingClientRect(), texts = [];
+      for (const host of hosts) {
+        const text = host.offsetWidth > 1 && !host.classList.contains('is-filtered') && textBox(host, box);
+        if (!text) continue;
+        // A gap too narrow to swim through belongs to the text.
+        const span = hosts.length > 1 ? host.getBoundingClientRect() : box;
+        const left = span.left - box.left, right = span.right - box.left;
+        if (text.l - left < size * .6) text.l = left > 1 ? left : -1e4;
+        if (text.t - top < size * .6) text.t = -1e4;
+        if (right - text.r < size * .6) text.r = right < w - 1 ? right : 1e4;
+        if (end - text.b < size * .6) text.b = 1e4;
+        quiet.push(text);
+        texts.push(text);
+      }
+      if (texts.length > 1) {  // columns side by side, with water above their text
+        open.h = clamp(Math.max(...texts.map(q => q.t)) - top, size, end - top);
+      } else if (texts.length) {
+        const [text] = texts;
+        const sides = [
+          { x: 0, y: top, w, h: text.t - top }, { x: 0, y: text.b, w, h: end - text.b },
+          { x: 0, y: top, w: text.l, h: end - top }, { x: text.r, y: top, w: w - text.r, h: end - top },
+        ].filter(s => s.w > 0 && s.h > 0);
+        if (sides.length) open = sides.reduce((a, s) => s.w * s.h > a.w * a.h ? s : a);
+      }
+    }
+    function textBox(host, box) {
+      const range = document.createRange();
       const walk = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
       let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
       while (walk.nextNode()) {
@@ -689,20 +717,9 @@
         const c = range.getBoundingClientRect();
         l = Math.min(l, c.left); t = Math.min(t, c.top); r = Math.max(r, c.right); b = Math.max(b, c.bottom);
       }
-      if (r < l) return;
+      if (r < l) return null;
       const pad = 34;
-      const text = { l: l - box.left - pad, t: t - box.top - pad, r: r - box.left + pad, b: b - box.top + pad };
-      // A gap too narrow to swim through belongs to the text.
-      if (text.l < size * .6) text.l = -1e4;
-      if (text.t - top < size * .6) text.t = -1e4;
-      if (w - text.r < size * .6) text.r = 1e4;
-      if (end - text.b < size * .6) text.b = 1e4;
-      quiet.push(text);
-      const sides = [
-        { x: 0, y: top, w, h: text.t - top }, { x: 0, y: text.b, w, h: end - text.b },
-        { x: 0, y: top, w: text.l, h: end - top }, { x: text.r, y: top, w: w - text.r, h: end - top },
-      ].filter(s => s.w > 0 && s.h > 0);
-      if (sides.length) open = sides.reduce((a, s) => s.w * s.h > a.w * a.h ? s : a);
+      return { l: l - box.left - pad, t: t - box.top - pad, r: r - box.left + pad, b: b - box.top + pad };
     }
     // How deep inside the text a point is: 0 outside, 1 well within.
     function inBox(q, x, y) { return smooth(-14, 26, Math.min(x - q.l, q.r - x, y - q.t, q.b - y)); }
@@ -742,7 +759,8 @@
         const a = i / crowd * TAU + .5 + (rand() - .5) * .5;
         const ring = .5 + .3 * rand() + (i % 2) * .22;
         const x = open.x + open.w * (.5 + Math.cos(a) * .42 * ring);
-        const y = open.y + open.h * (.5 + Math.sin(a) * .46 * ring);
+        let y = open.y + open.h * (.5 + Math.sin(a) * .46 * ring);
+        if (hosts.length > 1) while (y > open.y + 20 && inQuiet(x, y)) y -= 10;
         const heading = Math.atan2(Math.cos(a) * open.h, -Math.sin(a) * open.w) + (rand() - .5) * .4;
         const k = hatch(variety, len, x, y, heading, .5);
         return Object.assign(k, {
@@ -775,7 +793,11 @@
         if (inQuiet(x, y)) continue;
         const dx = x - head.x, dy = y - head.y, dist = Math.hypot(dx, dy);
         let score = Math.cos(wrap(Math.atan2(dy, dx) - k.heading)) + Math.min(dist / k.len, 2) * .6;
-        for (const o of koi) if (o !== k) score -= .5 * Math.max(0, 1 - Math.hypot(o.node[4].x - x, o.node[4].y - y) / k.len);
+        for (const o of koi) if (o !== k) {
+          // Not where another is, nor where it is going.
+          const at = Math.hypot(o.node[4].x - x, o.node[4].y - y), to = o.goal ? Math.hypot(o.goal.x - x, o.goal.y - y) : Infinity;
+          score -= 1.1 * Math.max(0, 1 - Math.min(at, to) / (k.len * 1.7));
+        }
         if (score > bestScore) { bestScore = score; best = { x, y }; }
       }
       k.goal = best || { x: open.x + open.w / 2, y: open.y + open.h / 2 };

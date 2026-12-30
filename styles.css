@@ -1013,6 +1013,21 @@ html, body {
   color: var(--red);
   text-transform: uppercase;
 }
+.contact-copied {  /* beside the label, once the address is copied (copy-email.js) */
+  position: absolute;
+  left: 52px; top: 0;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+}
+.contact-copied.is-shown { opacity: 1; transform: none; }
+.contact-list li { position: relative; }
 .contact-list a {
   font-size: 0.85rem;
   color: var(--white);

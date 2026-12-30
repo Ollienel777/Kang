@@ -8,7 +8,7 @@
    little food.
 
    Text inside the enclosing [data-pond-host] is kept clear: koi steer around it,
-   and any part of one that does cross goes dark. A pond that lies under whole
+   unless there is food beyond it, and any part of one that does cross goes dark. A pond that lies under whole
    columns (data-pond-hosts selects them) has too little water left for that, so
    there the koi swim behind the text, dimmed only where words are over them. A pond only runs while it is on
    screen, the tab is visible and no modal is open, or only the one it is in. In a
@@ -702,7 +702,7 @@
       const pad = 34;
       const text = {
         l: Math.min(...lines.map(q => q.l)) - pad, t: Math.min(...lines.map(q => q.t)) - pad,
-        r: Math.max(...lines.map(q => q.r)) + pad, b: Math.max(...lines.map(q => q.b)) + pad,
+        r: Math.max(...lines.map(q => q.r)) + pad, b: Math.max(...lines.map(q => q.b)) + pad, words: true,
       };
       // A gap too narrow to swim through belongs to the text.
       if (text.l < size * .6) text.l = -1e4;
@@ -831,6 +831,12 @@
       k.goalAt = clock + 5 + rand() * 6;
     }
 
+    // Food too far off for anyone to notice is found in time, by whoever is nearest,
+    // so it draws one koi across the pond and not all of them.
+    function nearest(k, f, d) {
+      return koi.every(o => o === k || o.lost === f || Math.hypot(f.x - o.node[0].x, f.y - o.node[0].y) >= d);
+    }
+
     // ── Swimming ──
     function swim(k, dt) {
       const head = k.node[0], len = k.len;
@@ -866,11 +872,11 @@
         k.interest = 0;
       }
 
-      let bite = null, biteAt = len * 3.4;
+      let bite = null, biteAt = Infinity;
       for (const f of food) {
         if (f.age < 0 || f === k.lost) continue;
         const d = Math.hypot(f.x - head.x, f.y - head.y);
-        if (d < biteAt) { biteAt = d; bite = f; }
+        if (d < biteAt && (d < len * 3.4 || (d < len * (3.4 + f.age * 1.2) && nearest(k, f, d)))) { biteAt = d; bite = f; }
       }
 
       let dx, dy, pace = len * CRUISE, agility = 1.15, nimble = .28, settle = .55;
@@ -940,9 +946,13 @@
           if (push > 0) { dx += ox / od * push * 1.9; dy += oy / od * push * 1.9; }
         }
       }
-      // Stay out from under the text, by the nearest way out.
+      // Stay out from under the text, by the nearest way out. But it can wall off part
+      // of the pond, so a koi may cross beneath it for food, and to get back after.
+      const inOpen = p => p.x > open.x && p.x < open.x + open.w && p.y > open.y && p.y < open.y + open.h;
+      const crossing = !k.alarm && (bite || (k.goal && inOpen(k.goal) && !inOpen(head)));
       const ax = head.x + Math.cos(k.heading) * len * .3, ay = head.y + Math.sin(k.heading) * len * .3;
       for (const q of quiet) {
+        if (crossing && q.words) continue;
         const deep = Math.max(inBox(q, ax, ay), inBox(q, head.x, head.y));
         if (!deep) continue;
         const out = [
@@ -1164,6 +1174,10 @@
     };
     ponds.set(canvas, {
       get open() { return !!raf; },
+      ring(x, y) {  // a ripple, at a point in the window
+        const box = canvas.getBoundingClientRect();
+        if (raf) drop(x - box.left, y - box.top, 1.15);
+      },
       join(k) { move(k, -1); k.guest = true; k.goal = null; koi.unshift(k); },
       leave(k) { move(k, 1); koi.splice(koi.indexOf(k), 1); },
     });

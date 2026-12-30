@@ -1021,6 +1021,35 @@ html, body {
 }
 .contact-list a:hover { color: var(--red); }
 
+/* A small still pond behind the list. Its koi comes to whichever row is pointed at
+   (pond.js), so the links end where their words do and the water beside them is free. */
+.modal-box--connect { padding: 0; }
+.connect-water { position: relative; padding: 48px 44px; }  /* the pond is as tall as this, even if the box scrolls */
+.connect-water > :not(.pond) { position: relative; }
+.connect-water > .modal-close { position: absolute; z-index: 1; }
+.modal-box--connect .contact-list a {
+  align-self: flex-start;
+  margin: -4px 0;
+  padding: 4px 20px 4px 0;
+}
+.modal-box--connect .contact-list li { border-color: rgba(255,255,255,0.09); }
+.pond--connect {
+  position: absolute;
+  inset: 0;
+  --clear-top: 0px;
+  --koi-size: 96px;
+  --petals: 4;
+  --glow-x: 1;
+  --glow-r: 300px;
+}
+
+/* The koi in the resume's right margin, as far down as you have read (scroll-koi.js). */
+.scroll-koi {
+  position: absolute;
+  left: 0; top: 0;
+  pointer-events: none;
+}
+
 /* Resume */
 .resume-contact {
   display: flex;
@@ -1070,6 +1099,12 @@ html, body {
   margin-top: 2px;
   font-style: italic;
 }
+.resume-role a {
+  color: var(--white);
+  text-decoration-color: var(--red);
+  text-underline-offset: 3px;
+}
+.resume-role a:hover { color: var(--red); }
 .resume-bullets {
   list-style: none;
   display: flex;
@@ -1084,11 +1119,14 @@ html, body {
   padding-left: 14px;
   position: relative;
 }
-.resume-bullets li::before {
-  content: '–';
+.resume-bullets li::before {  /* a petal */
+  content: '';
   position: absolute;
-  left: 0;
-  color: var(--red);
+  left: 0; top: 0.65em;
+  width: 6px; height: 6px;
+  border-radius: 0 100% 25% 100%;
+  background: var(--red);
+  transform: rotate(-12deg);
 }
 
 .resume-section {

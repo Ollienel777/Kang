@@ -11,7 +11,9 @@
    and any part of one that does cross goes dark. A pond that lies under whole
    columns (data-pond-hosts selects them) has too little water left for that, so
    there the koi swim behind the text, dimmed only where words are over them. A pond only runs while it is on
-   screen, the tab is visible and no modal is open. Visitors who prefer reduced
+   screen, the tab is visible and no modal is open, or only the one it is in. In a
+   pond with data-pond-lure, resting on anything that selects brings the koi over to
+   point at the link in it. Visitors who prefer reduced
    motion get one composed still frame. A koi from elsewhere can join a pond and
    leave it again through window.koi (see stream.js). Colours and sizes come from CSS custom
    properties. */
@@ -527,6 +529,8 @@
     const { pose, drawKoi } = brush(ctx, view);
     const pointer = { x: 0, y: 0, cx: 0, cy: 0, vx: 0, vy: 0, speed: 0, calm: 0, at: 0, inside: false, reading: false };
     const pressed = { x: 0, y: 0 };
+    const room = canvas.closest('.modal');  // the pop-up this pond is in, if any
+    let lure = null;                        // where the link being pointed at ends
 
     let w = 0, h = 0, dpr = 1, size = 150;
     let quiet = [], veils = [], shade = null, open = null;
@@ -833,7 +837,7 @@
       const px = pointer.x - head.x, py = pointer.y - head.y, reach = Math.hypot(px, py);
 
       // A fast pointer near any part of the body is a fright.
-      if (pointer.inside && pointer.speed > FAST) {
+      if (pointer.inside && pointer.speed > FAST && !lure) {
         const mid = k.node[5], near = Math.min(reach, Math.hypot(pointer.x - mid.x, pointer.y - mid.y));
         if (near < len * .95 && k.alarm < .5) {
           // Out to whichever side of the pointer's path it is on, so a sweep parts them.
@@ -869,7 +873,7 @@
         if (d < biteAt) { biteAt = d; bite = f; }
       }
 
-      let dx, dy, pace = len * CRUISE, agility = 1.15, nimble = .28;
+      let dx, dy, pace = len * CRUISE, agility = 1.15, nimble = .28, settle = .55;
       if (k.alarm) {
         dx = k.fleeX; dy = k.fleeY;
         // Whip round first, then go.
@@ -882,6 +886,19 @@
         if (biteAt < len * .07) {
           food.splice(food.indexOf(bite), 1);
           drop(bite.x, bite.y, .34);
+        }
+      } else if (lure) {
+        // Come round to face the words, then hang there as if pointing at them.
+        dx = lure.x - head.x; dy = lure.y - head.y;
+        const far = Math.hypot(dx, dy);
+        settle = .16;
+        if (far < len * .75) {
+          head.x += dx * ease(dt, .3); head.y += dy * ease(dt, .3);
+          dx = -1; dy = 0;
+          pace = 0; agility = 4.5; nimble = .13;
+        } else {
+          pace = len * clamp(far / len * 2.4, .6, 5) * clamp(.3 + Math.cos(wrap(Math.atan2(dy, dx) - k.heading)), .16, 1);
+          agility = 5; nimble = .1;
         }
       } else if (curious) {
         // Hang nose-in just short of the pointer, the way koi gather at a hand.
@@ -930,7 +947,7 @@
       const beat = k.alarm || bite ? 1 : smooth(-.5, .45, Math.sin(k.effortAt) + .4 * Math.sin(k.effortAt * 2.3));
       k.effort += (beat - k.effort) * ease(dt, .35);
       const goalSpeed = pace * (.72 + .5 * k.effort) * (1 - .3 * Math.min(1, Math.abs(k.turn) / 3));
-      k.speed += (goalSpeed - k.speed) * ease(dt, k.alarm > .6 ? .07 : .55);
+      k.speed += (goalSpeed - k.speed) * ease(dt, k.alarm > .6 ? .07 : settle);
       const rate = k.speed / len;
       swimOn(k, dt);
 
@@ -1078,15 +1095,30 @@
     function onLeave() { pointer.inside = false; }
     function onDown(e) { pressed.x = e.clientX; pressed.y = e.clientY; }
     function onClick(e) {
-      if (e.target.closest('a, button, input, video, .nav, .modal')) return;
+      if (e.target.closest('a, button, input, video, .nav') || e.target.closest('.modal') !== room) return;
       if (Math.hypot(e.clientX - pressed.x, e.clientY - pressed.y) > 6) return;  // a drag or a text selection
       const box = canvas.getBoundingClientRect(), x = e.clientX - box.left, y = e.clientY - box.top;
       if (x >= 0 && y >= 0 && x <= w && y <= h) feed(x, y);
     }
 
+    if (canvas.dataset.pondLure && !reduceMotion) {
+      const call = e => {
+        const link = e.target.closest?.(canvas.dataset.pondLure)?.querySelector('a');
+        if (!link) { lure = null; return; }
+        const range = document.createRange(), box = canvas.getBoundingClientRect();
+        range.selectNodeContents(link);
+        const words = range.getBoundingClientRect();
+        lure = { x: words.right - box.left + 36, y: (words.top + words.bottom) / 2 - box.top };
+      };
+      room.addEventListener('pointerover', call);
+      room.addEventListener('focusin', call);
+      room.addEventListener('pointerleave', () => { lure = null; });
+      room.addEventListener('focusout', () => { lure = null; });
+    }
+
     // ── Running only when it can be seen ──
     let onScreen = false;
-    const canRun = () => onScreen && !document.hidden && !document.querySelector('.modal.is-open');
+    const canRun = () => onScreen && !document.hidden && document.querySelector('.modal.is-open') === room;
 
     function start() {
       if (raf || !resize()) return;
@@ -1099,6 +1131,7 @@
       raf = requestAnimationFrame(frame);
     }
     function stop() {
+      lure = null;
       cancelAnimationFrame(raf);
       raf = 0;
       pointer.inside = false;
@@ -1138,6 +1171,6 @@
 
   canvases.forEach(pond);
 
-  // For the koi that travels the page (stream.js).
+  // For the koi that travel elsewhere (stream.js, scroll-koi.js).
   window.koi = { KOI, hatch, steer, swimOn, brush, dress, petalArt, ponds };
 })();

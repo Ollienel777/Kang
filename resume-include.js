@@ -12,6 +12,7 @@
       const modal = tmp.querySelector('#resume-modal');
       if (!modal) return;
       document.body.appendChild(modal);
+      window.scrollKoi?.(modal);  // a koi keeps your place in it (scroll-koi.js)
 
       // Close on ✕ and on backdrop click (esc is already handled globally
       // by each page's script via a live .modal.is-open query).

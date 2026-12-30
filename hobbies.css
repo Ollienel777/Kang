@@ -44,6 +44,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
   --glow-x: 1;
   --glow-r: 620px;
   --clear-bottom: 56px;
+  --dark-from: 130px;
   position: absolute;
   z-index: -1;
   top: calc(-1 * (var(--nav-h) + 60px));
@@ -71,6 +72,7 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; }
     --glow-y: 0.92;
     --glow-r: 270px;
     --clear-bottom: 16px;
+    --dark-from: 56px;
   }
   .pond--hero::after {
     background:

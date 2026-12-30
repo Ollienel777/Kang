@@ -338,6 +338,8 @@ html, body {
   --glow-y: 0;        /* ...and height */
   --glow-r: 460px;
   --clear-top: 80px;  /* no koi under the nav */
+  --dark-from: 0px;   /* px above the bottom where the fade over the text starts... */
+  --dark-to: 0px;     /* ...and is complete. water.js takes over in between. */
   background:
     radial-gradient(circle var(--glow-r) at calc(var(--glow-x) * 100%) calc(var(--glow-y) * 100%),
       rgba(143, 31, 43, 0.62) 0%, rgba(143, 31, 43, 0.26) 38%, transparent 100%),
@@ -350,6 +352,8 @@ html, body {
   height: 100%;
 }
 
+.col-bg--end { --dark-from: 470px; --dark-to: 320px; }
+
 /* The pond carries the closing column, so it never dims the way photos do.
    The fade sits over the canvas and keeps the text readable. */
 .col-end .col-bg--end,
@@ -360,6 +364,15 @@ html, body {
   position: absolute;
   inset: 0;
   background: linear-gradient(to top, rgba(10,10,10,0.94) 0, rgba(10,10,10,0.88) 320px, transparent 470px);
+}
+
+/* The faint water over everything else (water.js). Under the nav and the modals. */
+.water {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 95;
+  pointer-events: none;
 }
 
 /* The email is the one action in the column, so it carries the weight. */

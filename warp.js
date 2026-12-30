@@ -108,7 +108,7 @@
       const { el } = pane, w = el.clientWidth, h = el.clientHeight, css = getComputedStyle(el);
       const shows = css.backgroundImage;
       if (pane.shows === shows && pane.w === w && pane.h === h) return !!pane.photo;
-      const url = shows.match(/url\("?(.+?)"?\)/)?.[1];
+      const url = shows.match(/url\((["']?)(.+?)\1\)/)?.[2];  // a file name can hold brackets too
       if (!url || w < 40) return false;
       Object.assign(pane, { shows, w, h });
       if (pane.photo) { gl.deleteTexture(pane.photo); pane.photo = null; }

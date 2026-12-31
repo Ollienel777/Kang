@@ -1,8 +1,18 @@
 {
   "source": "garmin",
-  "fetched_at": "2026-12-30 15:44:46",
-  "count": 65,
+  "fetched_at": "2026-12-31 15:57:07",
+  "count": 66,
   "activities": [
+    {
+      "id": "garmin-25558826465",
+      "source": "garmin",
+      "name": "Ottawa Running",
+      "date": "2026-12-30",
+      "start": "2026-12-30 12:33:20",
+      "sport": "run",
+      "moving_time": 2483.489013671875,
+      "distance": 6396.7998046875
+    },
     {
       "id": "garmin-25547605036",
       "source": "garmin",

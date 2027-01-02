@@ -1,17 +1,17 @@
 {
-  "updated_at": "2027-01-01",
+  "updated_at": "2027-01-02",
   "totals": {
-    "all_time_km": 1901.2,
+    "all_time_km": 1921.5,
     "ytd_km": 1012.1,
     "ytd_runs": 130,
-    "ytd_time": "103:12:44"
+    "ytd_time": "102:46:53"
   },
   "sport_totals": {
     "run": {
-      "all_time_km": 1901.2,
+      "all_time_km": 1921.5,
       "ytd_km": 1012.1,
       "ytd_count": 130,
-      "ytd_time": "103:12:44"
+      "ytd_time": "102:46:53"
     },
     "swim": {
       "all_time_km": 4.4,
@@ -121,6 +121,15 @@
   },
   "recent_runs": [
     {
+      "id": "garmin-25579087567",
+      "name": "Ottawa Running",
+      "distance": 20.27,
+      "time": "2:02:07",
+      "perf": "6:01 /km",
+      "date": "2027-01-01",
+      "pace": "6:01 /km"
+    },
+    {
       "id": "garmin-25558826465",
       "name": "Ottawa Running",
       "distance": 6.4,
@@ -164,19 +173,18 @@
       "perf": "7:14 /km",
       "date": "2026-12-22",
       "pace": "7:14 /km"
-    },
-    {
-      "id": "garmin-25336941654",
-      "name": "Waterloo Running",
-      "distance": 3.64,
-      "time": "21:44",
-      "perf": "5:58 /km",
-      "date": "2026-12-08",
-      "pace": "5:58 /km"
     }
   ],
   "recent_activities": {
     "run": [
+      {
+        "id": "garmin-25579087567",
+        "name": "Ottawa Running",
+        "distance": 20.27,
+        "time": "2:02:07",
+        "perf": "6:01 /km",
+        "date": "2027-01-01"
+      },
       {
         "id": "garmin-25558826465",
         "name": "Ottawa Running",
@@ -216,14 +224,6 @@
         "time": "45:27",
         "perf": "7:14 /km",
         "date": "2026-12-22"
-      },
-      {
-        "id": "garmin-25336941654",
-        "name": "Waterloo Running",
-        "distance": 3.64,
-        "time": "21:44",
-        "perf": "5:58 /km",
-        "date": "2026-12-08"
       }
     ],
     "swim": [
@@ -374,6 +374,7 @@
     ]
   },
   "daily_km": {
+    "2027-01-01": 20.27,
     "2026-12-30": 6.4,
     "2026-12-29": 7.7,
     "2026-12-26": 10.83,
@@ -662,6 +663,9 @@
     "2023-07-24": 3.01
   },
   "daily_activities": {
+    "2027-01-01": {
+      "run": 20.27
+    },
     "2026-12-30": {
       "run": 6.4
     },
